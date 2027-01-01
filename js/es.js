@@ -1,31 +1,37 @@
-// claude.ai dışında (GitHub sitesi) birlikte oynama: mesajlar HiveMQ'nun herkese açık sunucusundan, normal web bağlantısıyla geçer.
-// Sunucu herkese açıktır: buradan kişisel bilgi geçmez, gelen her şey güvenilmez sayılır (ag.js ve mahalle.js süzer).
+// claude.ai dışında (GitHub sitesi) birlikte oynama: mesajlar HiveMQ ve EMQX'in herkese açık sunucularından, normal web bağlantısıyla geçer.
+// Sunucular herkese açıktır: buradan kişisel bilgi geçmez, gelen her şey güvenilmez sayılır (ag.js ve mahalle.js süzer).
 (() => {
   if (!/(^|\.)github\.io$|^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return;
   const bek = ms => new Promise(r => setTimeout(r, ms)), ENB = 16, ON = 'eczsim2/', ID = /^p[a-z0-9]{10}$/, ben = 'p' + Array.from({ length: 10 }, () => 'abcdefghjkmnpqrstuvwxyz23456789'[Math.random() * 31 | 0]).join(''), ODA = new Map(), nes = x => x && typeof x === 'object' && !Array.isArray(x);
   let kt, cl, bag;
   const kutup = () => kt = kt || new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js'; s.integrity = 'sha384-u4uqeACkFcoKl57rBQJHVGDd1pqhW4w8X3WjTu1ZksPdxoLqdt34jpoNkJisE25W'; s.crossOrigin = 'anonymous'; s.onload = ok; s.onerror = () => { kt = null; s.remove(); no(new Error('yok')); }; document.head.append(s); });
+  // İki bağımsız açık sunucuya birden bağlanır: biri yavaşlar, durur ya da ağda engellenirse oyun ötekiyle sürer.
+  // Her mesaj bağlı olan hepsine gider; aynı mesajın ikinci kopyası numarasından (n) tanınıp atılır.
+  const SUN = ['wss://broker.hivemq.com:8884/mqtt', 'wss://broker.emqx.io:8084/mqtt'], GOR = new Map(); let sno = 0;
+  const yeniMi = m => { if (!Number.isInteger(m.n)) return true; let g = GOR.get(m.p); if (!g) { if (GOR.size > 200) GOR.clear(); GOR.set(m.p, g = new Set()); } if (g.has(m.n)) return false; g.add(m.n); if (g.size > 600) g.delete(g.values().next().value); return true; };
   const baglan = () => bag = bag || kutup().then(() => new Promise((ok, no) => {
-    const c = mqtt.connect('wss://broker.hivemq.com:8884/mqtt', { protocolVersion: 4, clean: true, keepalive: 20, reconnectPeriod: 800, connectTimeout: 4500, queueQoSZero: false, will: { topic: ON + 'son', payload: ben, qos: 0, retain: false } }); let a = 0; cl = c;
-    const z = setTimeout(() => { if (!a) { bag = null; cl = null; c.end(true); no(new Error('yok')); } }, 20000);
-    c.on('connect', () => { c.subscribe(ON + 'son'); if (!a) { a = 1; clearTimeout(z); ok(c); } else for (const o of ODA.values()) o.selam(); }); c.on('error', () => { });
-    c.on('message', (t, b) => { if (b.length > 9000) return; const s = b.toString(); if (t === ON + 'son') { if (s !== ben) ODA.forEach(o => o.sil(s)); return; } const o = ODA.get(t); if (!o) return; let m; try { m = JSON.parse(s); } catch { return; } if (nes(m) && ID.test(m.p) && m.p !== ben) o.al(m); });
+    const L = [], bagli = () => L.filter(c => c.connected); let a = 0;
+    const H = { get connected() { return L.some(c => c.connected); }, publish: (t, s) => bagli().forEach(c => c.publish(t, s)), unsubscribe: t => bagli().forEach(c => c.unsubscribe(t)), subscribe: (t, f) => { const B = bagli(); let n = B.length, tm = 0; if (!n) return f(new Error('yok')); B.forEach(c => c.subscribe(t, e => { n--; if (!tm && (!e || !n)) { tm = 1; f(e); } })); } };
+    const z = setTimeout(() => { if (!a) { a = 1; bag = null; cl = null; L.forEach(c => c.end(true)); no(new Error('yok')); } }, 20000);
+    for (const u of SUN) { const c = mqtt.connect(u, { protocolVersion: 4, clean: true, keepalive: 20, reconnectPeriod: 1500, connectTimeout: 5000, queueQoSZero: false, resubscribe: false, will: { topic: ON + 'son', payload: ben, qos: 0, retain: false } }); L.push(c); c.on('error', () => { });
+      c.on('connect', () => { c.subscribe([ON + 'son', ...ODA.keys()], () => { for (const o of ODA.values()) o.selam(); }); if (!a) { a = 1; cl = H; clearTimeout(z); /* öteki de yetişsin diye kısa bir pay */ const t = performance.now(), bk = () => bagli().length === L.length || performance.now() - t > 700 ? ok(H) : setTimeout(bk, 50); bk(); } });
+      c.on('message', (t, b) => { if (b.length > 9000) return; const s = b.toString(); if (t === ON + 'son') { if (s !== ben) ODA.forEach(o => o.son(s)); return; } const o = ODA.get(t); if (!o) return; let m; try { m = JSON.parse(s); } catch { return; } if (nes(m) && ID.test(m.p) && m.p !== ben && yeniMi(m)) o.al(m); }); }
   })).catch(e => { bag = null; throw e; });
   // arka plandaki sekmede de atan nabız
   let nbz; const nabiz = () => { if (nbz) return; const at = () => { for (const o of [...ODA.values()]) o.nabiz(); }; try { nbz = new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),3000)'], { type: 'text/javascript' }))); nbz.onmessage = at; } catch { nbz = setInterval(at, 3000); } };
   const join = async ad => {
     const c = await baglan(), top = ON + ad.replace(/[^a-z0-9-]/gi, '0'), E = new Map(), on = [], op = [], kop = []; let biz = {}, bitti = false, bekl = null, zam = 0, kesik = 0;
-    const yay = m => { if (!bitti && c.connected) c.publish(top, JSON.stringify({ p: ben, ...m })); };
+    const yay = m => { if (!bitti && c.connected) c.publish(top, JSON.stringify({ p: ben, n: ++sno, ...m })); };
     const ver = () => { if (bitti) return; const d = { peers: [{ peer: ben, sameTab: true, isMe: true, presence: biz }, ...[...E].map(([p, e]) => ({ peer: p, sameTab: false, isMe: false, presence: e.d }))] }; op.forEach(f => f(d)); };
     const cik = () => { if (bitti) return; yay({ t: 'l' }); bitti = true; ODA.delete(top); if (c.connected) c.unsubscribe(top); };
-    const oda = { selam: () => yay({ t: 'h', d: biz }), sil: p => { if (E.delete(p)) ver(); },
+    const oda = { selam: () => yay({ t: 'h', d: biz }), sil: p => { if (E.delete(p)) ver(); }, son: p => { const e = E.get(p); if (e && performance.now() - e.t > 4000) oda.sil(p); },
       al: m => { const s = performance.now(); let e = E.get(m.p); if (m.t === 'l') return oda.sil(m.p); if (m.t === 'h' || m.t === 'v') { if (!nes(m.d) || (!e && E.size >= ENB * 2)) return; E.set(m.p, { d: { ...(e ? e.d : {}), ...m.d }, t: s }); if (m.t === 'h') setTimeout(() => yay({ t: 'v', d: biz }), Math.random() * 250); ver(); } else if (m.t === 'e' && typeof m.k === 'string') { if (e) e.t = s; on.forEach(([k, f]) => k === m.k && f({ topic: k, data: m.d, peer: m.p, sameTab: false, isMe: false })); } },
       nabiz: () => { const s = performance.now(); if (!c.connected) { kesik = kesik || s; if (s - kesik > 40000) { cik(); kop.forEach(f => f()); } return; } if (kesik) { kesik = 0; for (const e of E.values()) e.t = s; } yay({ t: 'v', d: biz }); for (const [p, e] of [...E]) if (s - e.t > 14000) oda.sil(p); } };
     ODA.set(top, oda); nabiz(); await new Promise((ok, no) => c.subscribe(top, e => e ? no(new Error('yok')) : ok())); oda.selam(); await bek(900); if (E.size >= ENB) { cik(); throw new Error('dolu'); }
     const gon = () => { zam = 0; if (bekl) { yay({ t: 'v', d: bekl }); bekl = null; } };
     return { name: ad, on: (k, f) => { on.push([k, f]); }, onPeers: (f, h) => { op.push(f); if (h) kop.push(h); ver(); }, presence: async d => { d = JSON.parse(JSON.stringify(d)); biz = { ...biz, ...d }; bekl = { ...bekl, ...d }; if (!zam) zam = setTimeout(gon, 60); }, emit: async (k, d) => { if (bekl) { clearTimeout(zam); gon(); } yay({ t: 'e', k, d }); }, leave: async () => { cik(); } };
   };
-  addEventListener('pagehide', () => { for (const o of ODA.keys()) if (cl) cl.publish(o, JSON.stringify({ p: ben, t: 'l' })); });
+  addEventListener('pagehide', () => { for (const o of ODA.keys()) if (cl) cl.publish(o, JSON.stringify({ p: ben, n: ++sno, t: 'l' })); });
   N.es = { join };
 
   // ---------- uygulama olarak kurma ----------

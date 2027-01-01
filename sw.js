@@ -1,5 +1,5 @@
 // Uygulama olarak açılınca hızlı başlasın: modeller saklanır, kod her açılışta ağdan yenilenir. Yeni sürümde SUR artar.
-const SUR = 'eczaci-7';
+const SUR = 'eczaci-8';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(L => Promise.all(L.filter(k => k.startsWith('eczaci-') && k !== SUR).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {

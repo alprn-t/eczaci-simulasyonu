@@ -36,7 +36,7 @@
   N.olay = (...a) => { if (N.on) ol.push(a); };
   N.flush = () => { if (!N.on || !G.S || !gol) return; const f = fark(gol, G.S); if (!f && !ol.length) return; if (f) uygula(gol, f); const m = JSON.stringify({ f, e: ol.splice(0, 12) }), p = parca('p', ++sira, m); giden.set(sira, { p, f }); if (giden.size > 400) giden.delete(giden.keys().next().value); p.forEach(x => yolla(x)); };
 
-  const isle = (kim, m) => { if (m.f) { if (G.S) { uygula(G.S, m.f); uygula(gol, m.f); } } for (const e of m.e || []) olay(kim, e); };
+  const isle = (kim, m) => { if (m.f) { if (G.S) { const sh = N.host ? G.S.pats.filter(p => !p.gone && G.sahip(p)).map(p => [p.id, p.sah]) : []; uygula(G.S, m.f); uygula(gol, m.f); /* aynı anda iki kişi karşılarsa ilk gelen kalır */ for (const [id, k] of sh) { const p = G.S.pats.find(p => p.id === id); if (p && !p.gone && p.sah !== k) { p.sah = k; if (p.kim === kim) p.kim = k; } } } } for (const e of m.e || []) olay(kim, e); };
   const olay = (kim, [t, a, b]) => { const P = N.peers[kim] || {}; if (t === 't') UI.toast(String(a).slice(0, 160), b); if (t === 's') { const p = G.pats.find(p => p.id === a); if (p) UI.say(p, String(b).slice(0, 200)); } if (t === 'k') G.courier(null); if (t === 'm') { W.kedi.path = []; W.kedi.sev = 3; W.kalp(W.kedi.g.position.x, .45, W.kedi.g.position.z); } if (t === 'b' && N.host && G.S.d.ph === 'aksam') { G.endDay(); N.flush(); } if (t === 'n' && N.host && G.S.d.ph === 'son') G.next(); };
   const sirayla = kim => { const g = gelen[kim] = gelen[kim] || {}; if (!gol) return; let q = al[kim] || 0; while (g[q + 1] && g[q + 1].n === g[q + 1].k) { q++; const m = JSON.parse(g[q].s.join('')); delete g[q]; const c = temiz(m); al[kim] = q; (kay[kim] = kay[kim] || new Map()).set(q, c.f); if (kay[kim].size > 120) kay[kim].delete(kay[kim].keys().next().value); try { isle(kim, c); } catch (e) { console.warn('ağ', e); } } };
   const topla = (o, m) => { if (!(m.n > 0 && m.n <= 400 && m.i >= 0 && m.i < m.n) || typeof m.s !== 'string') return null; const r = o || { n: m.n, k: 0, s: [], t: performance.now() }; if (r.s[m.i] == null) { r.s[m.i] = m.s; r.k++; r.t = performance.now(); } return r; };
@@ -88,7 +88,7 @@
       // dükkânın sahibi çıkarsa misafirler kendi dükkânına döner
       if (!N.host && G.S && !Object.values(N.peers).some(p => p.h)) { if (++sahipsiz > 6) { sahipsiz = 0; M.koptu(); return; } } else sahipsiz = 0; }
     if ((t4 += dt) > 5) { t4 = 0; if (N.host && Object.keys(N.peers).length && !kuy.length) { N.flush(); yolla({ k: 'h', f: N.me, h: ozet(G.S), q: sira }); } }
-    if (UI.pat && G.S) { const p = G.pats.find(p => p.id === UI.pat.id); if (!p || p.gone || (p.kim && p.kim !== N.me && N.peers[p.kim])) { const a = p && N.peers[p.kim]; if (!UI.cur || !UI.cur.o.bitti) { UI.pat = null; UI.close(); if (a) UI.toast(`${a.ad} bu hastayla ilgileniyor`); } } }
+    if (UI.pat && G.S) { const p = G.pats.find(p => p.id === UI.pat.id); const k = p && p.kim; if (!p || p.gone || (k && k !== N.me && N.peers[k])) { const a = p && N.peers[k]; if (!UI.cur || !UI.cur.o.bitti) { UI.pat = null; UI.close(); if (a) UI.toast(`${a.ad} bu hastayla ilgileniyor`); } } }
   };
   // arka plandaki sekmede animasyon durur; ev sahibinin odası yaşamaya devam etsin
   setInterval(() => { if (document.hidden && M.on) { if (N.dolu() && G.S) for (let i = 0; i < 5; i++) G.tick(.1); N.tick(.5); M.tick(.5); } }, 500);
