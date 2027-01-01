@@ -285,6 +285,6 @@ W.init = function (canvas) {
 
   // stok görünümü
   W.stock = (id, n) => { const f = W.facings[id]; if (f) { f.m.count = Math.min(4, n); f.m.visible = n > 0; } };
-  W.resize = (w, h, q = 1) => { R.setPixelRatio(Math.min(devicePixelRatio, 1.75) * q); if (W.sun && W.sun.castShadow !== q > .5) { W.sun.castShadow = q > .5; } R.setSize(w, h, false); C.aspect = w / h; C.fov = w < h ? 82 : 68; C.updateProjectionMatrix(); };
+  W.resize = (w, h, q = 1) => { R.setPixelRatio(Math.min(devicePixelRatio, window.C && window.C.touch ? 1.4 : 1.75) * q); if (W.sun && W.sun.castShadow !== q > .5) { W.sun.castShadow = q > .5; } R.setSize(w, h, false); C.aspect = w / h; C.fov = w < h ? 82 : 68; C.updateProjectionMatrix(); };
   let krS = 0; W.render = dt => { W.upd.forEach(f => f(dt)); R.shadowMap.needsUpdate = (krS++ & 1) === 0; W.ciz ? W.ciz(S, C) : R.render(S, C); };
 };

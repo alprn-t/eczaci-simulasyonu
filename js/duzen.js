@@ -28,7 +28,7 @@
   // ---------- raf düzeni ----------
   const sinif = c => c === 'buz' || c === 'kilit' ? c : '', lr = new T.Ray(), kb = new T.Box3(), vur = new T.Vector3(), M = new T.Matrix4(); let R = null;
   const cer = new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(.32, .262, .25)), new T.LineBasicMaterial({ color: 0x2fd07a })); cer.visible = false;
-  C.rafAl = pid => { if (C.yer || R) return; const f = W.facings[pid]; if (!f) return; const g = new T.Group(), m = f.m.clone(); m.count = Math.max(1, f.m.count); m.visible = true; m.userData = {}; g.add(m, cer); W.scene.add(g); f.o.visible = false; R = C.raf = { pid, g, f, k: null, y: '' }; document.body.classList.add('yer'); SND.al(); UI.yerBar(); };
+  C.rafAl = pid => { C.nokta = null; if (C.yer || R) return; const f = W.facings[pid]; if (!f) return; const g = new T.Group(), m = f.m.clone(); m.count = Math.max(1, f.m.count); m.visible = true; m.userData = {}; g.add(m, cer); W.scene.add(g); f.o.visible = false; R = C.raf = { pid, g, f, k: null, y: '' }; document.body.classList.add('yer'); SND.al(); UI.yerBar(); };
   C.rafBit = () => { if (!R) return; W.scene.remove(R.g); R.g.remove(cer); R.f.o.visible = true; R = C.raf = null; document.body.classList.remove('yer'); };
   C.rafUpd = dt => {
     C.nisan(ray); let en = 3.4, k = null; const gr = new Map(); for (const [i, y] of Object.entries(W.yuva)) { if (!gr.has(y.g)) { M.copy(y.g.matrixWorld).invert(); gr.set(y.g, lr.clone().copy(ray.ray).applyMatrix4(M)); } const r = gr.get(y.g); kb.min.set(y.x - .163, y.y - .03, y.z - .2); kb.max.set(y.x + .163, y.y + .3, y.z + .135); const h = r.intersectBox(kb, vur); if (h) { const d = h.distanceTo(r.origin); if (d < en) { en = d; k = i; } } }
@@ -37,6 +37,6 @@
     if (k !== R.k || ne !== R.n) { R.k = k; R.n = ne; R.y = ne || (dolu ? `Yer değiştir: ${D.pn(dolu)}` : 'Buraya koy'); UI.yerBar(); }
   };
   C.rafKoy = () => { if (!R) return; if (R.n || !R.k) { SND.err(); return UI.toast(R.y || 'Bir raf gözüne bak', 1); } const S = G.S, ra = S.raf = S.raf || {}, es = W.facings[R.pid].yer, ot = W.yuva[R.k].pid, ad = D.pn(R.pid), ye = R.k; ra[R.pid] = ye; if (ot && ot !== R.pid) ra[ot] = es; C.rafBit(); SND.box(); setTimeout(SND.box, 140); setTimeout(SND.box, 260); W.el.bas('uzan', .5); G.sahne(); G.save(); UI.toast(ot && ot !== ra.pid ? `${ad} yeni yerinde` : `${ad} rafa dizildi`); UI.tick(); };
-  document.getElementById('tbirak').addEventListener('click', e => { const t = e.target.dataset.t; if (t === 'birak') C.birak(); if (t === 'degis') C.degis(1); if (t === 'raf') { const id = C.hot(), m = id && /^p:(.+)/.exec(id); m ? C.rafAl(m[1]) : G.back(); } }); W.kapiSes = v => SND.kapi(v);
+  document.getElementById('tbirak').addEventListener('click', e => { const t = e.target.dataset.t; if (t === 'birak') C.birak(); if (t === 'degis') C.degis(1); if (t === 'raf') G.back(); }); document.getElementById('ubtn').onclick = () => { const m = /^p:(.+)/.exec(C.hot() || ''); if (m) C.rafAl(m[1]); }; W.kapiSes = v => SND.kapi(v);
   C.rafSifir = () => { G.S.raf = {}; G.sahne(); G.save(); SND.sweep(); UI.toast('Raflar ilk düzenine döndü'); };
 })();
