@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Eczacı simülasyonu</title>
+<meta name="claude:search" content="A first-person 3D pharmacy simulation game in Turkish. The player opens the shop, receives deliveries, checks prescriptions for errors, picks medicine from shelves, counsels patients, prepares compounded creams and closes the till. Players can name and decorate the shop, hire staff, serve patients with real Turkish medicine names, take card, QR and cash payments, and run one shop together in a room. Also known as eczane oyunu, pharmacist simulator.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&family=Sofia+Sans+Extra+Condensed:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="menu">
+<canvas id="gl" aria-label="3B eczane"></canvas>
+
+<main id="title">
+  <h1><i aria-hidden="true">E</i><span>Eczacı<em>simülasyonu</em></span></h1>
+  <div id="load"><span>Eczane hazırlanıyor</span><i><u></u></i></div>
+  <nav hidden><button id="cont" hidden>Devam et<small></small></button><button id="new">Yeni eczane</button><button id="join">Online oyna</button><button id="ayar">Ayarlar</button><claude-share></claude-share></nav>
+</main>
+
+<div id="hud">
+  <div id="left">
+    <div id="clock"></div>
+    <div id="obj" aria-live="polite"><small>Sıradaki iş</small><b></b></div>
+    <div id="tasks"></div>
+  </div>
+  <div id="right"><div id="money"></div><div id="queue"></div></div>
+  <div id="cross"></div>
+  <div id="prompt"></div>
+  <div id="bottom"><div id="basket"></div><button id="ffwd" hidden></button></div>
+  <div id="ipuc"></div><div id="corner"><button id="tbtn"><kbd>Tab</kbd>Görevler</button><button id="pbtn"><kbd>Esc</kbd>Menü</button></div>
+  <div id="joy"><i></i></div><button id="usebtn">Kullan</button><div id="tbirak"><button data-t="birak">Bırak</button><button data-t="degis">Değiştir</button><button data-t="raf">Rafa koy</button></div>
+</div>
+<div id="bub"></div>
+<div id="toasts" role="status"></div>
+<div id="panel"></div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"}}</script>
+<script type="module">
+  const bar = document.querySelector('#load u'), txt = document.querySelector('#load span');
+  const step = (p, t) => { bar.style.width = p + '%'; if (t) txt.textContent = t; };
+  const js = s => new Promise((ok, no) => { const e = document.createElement('script'); e.src = s; e.onload = ok; e.onerror = () => no(new Error(s)); document.body.append(e); });
+  try {
+    step(8, '3B motor indiriliyor');
+    const J = 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/', [T, U, E] = await Promise.all([import('three'), import(J + 'utils/BufferGeometryUtils.js'), import(J + 'environments/RoomEnvironment.js')]);
+    window.THREE = T; window.ADD = { merge: U.mergeGeometries, Room: E.RoomEnvironment };
+    await document.fonts.load('800 40px "Schibsted Grotesk"', 'Şğı').catch(() => { });
+    let i = 0; const F = ['data', 'icerik', 'talimat', 'model', 'world', 'cizim', 'insan', 'ses', 'game', 'ag', 'main', 'esya', 'duzen', 'mahalle', 'ui', 'yonet'];
+    if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /[?&]oda=1/.test(location.search)) await js('test/oda.js');
+    for (const f of F) { step(20 + i++ * 2, 'Oyun indiriliyor'); await js('js/' + f + '.js'); if (f === 'model') window.PAKET = ['ic', 'sokak', 'esya', 'parca', 'kedi', 'insan_pe', 'insan_k1', 'insan_e2'].map(a => a === 'esya' ? MD.yukle(a).catch(() => { }) : MD.yukle(a)); }
+    let n = 0; await Promise.all(PAKET.map(p => p.then(() => step(44 + ++n * 6, 'Modeller indiriliyor')))); await MD.isikYukle();
+    step(95, 'Işıklar yakılıyor'); await new Promise(r => setTimeout(r, 30));
+    BOOT(); step(100);
+    document.getElementById('load').hidden = true; document.querySelector('#title nav').hidden = false;
+  } catch (e) {
+    console.error(e); txt.textContent = e.message && e.message.includes('WebGL') ? 'Tarayıcın WebGL’i açamadı. Donanım hızlandırmayı açıp yeniden dene.' : 'Oyun yüklenemedi. İnternet bağlantını kontrol edip sayfayı yenile.';
+  }
+</script>
+</body>
+</html>
