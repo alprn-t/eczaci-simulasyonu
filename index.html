@@ -46,7 +46,7 @@
     await document.fonts.load('800 40px "Schibsted Grotesk"', 'Şğı').catch(() => { });
     let i = 0; const F = ['data', 'icerik', 'talimat', 'model', 'world', 'cizim', 'insan', 'ses', 'game', 'ag', 'es', 'main', 'esya', 'duzen', 'mahalle', 'ui', 'yonet'];
     if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /[?&]oda=1/.test(location.search)) await js('test/oda.js');
-    for (const f of F) { step(20 + i++ * 2, 'Oyun indiriliyor'); await js('js/' + f + '.js?v=3'); if (f === 'model') window.PAKET = ['ic', 'sokak', 'esya', 'parca', 'kedi', 'insan_pe', 'insan_k1', 'insan_e2'].map(a => a === 'esya' ? MD.yukle(a).catch(() => { }) : MD.yukle(a)); }
+    for (const f of F) { step(20 + i++ * 2, 'Oyun indiriliyor'); await js('js/' + f + '.js?v=4'); if (f === 'model') window.PAKET = ['ic', 'sokak', 'esya', 'parca', 'kedi', 'insan_pe', 'insan_k1', 'insan_e2'].map(a => a === 'esya' ? MD.yukle(a).catch(() => { }) : MD.yukle(a)); }
     let n = 0; await Promise.all(PAKET.map(p => p.then(() => step(44 + ++n * 6, 'Modeller indiriliyor')))); await MD.isikYukle();
     step(95, 'Işıklar yakılıyor'); await new Promise(r => setTimeout(r, 30));
     BOOT(); step(100);
