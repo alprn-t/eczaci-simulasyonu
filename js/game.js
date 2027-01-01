@@ -39,7 +39,7 @@ window.N = { on: false, host: true, me: 'ben', ad: 'Eczacı', peers: {}, flush()
   G.save = () => { if (!G.S || N.misafir || !N.host) return; try { localStorage.setItem(KEY, JSON.stringify({ ...G.S, ben: G.ben })); } catch { } };
   G.load = () => {
     try {
-      const S = JSON.parse(localStorage.getItem(KEY)); if (!S) return eski(); if (S.ben) G.ben = S.ben; delete S.ben; G.S = G.bagla(S); if (!S.fat) G.sgkKur(G.S); for (const id in P) if (!S.stock[id]) S.stock[id] = [{ lot: lot(), e: G.ym() + 18, q: 5 }];
+      const S = JSON.parse(localStorage.getItem(KEY)); if (!S) return eski(); if (S.ben) G.ben = S.ben; delete S.ben; G.S = G.bagla(S); G.sgk5(G.S); for (const id in P) if (!S.stock[id]) S.stock[id] = [{ lot: lot(), e: G.ym() + 18, q: 5 }];
       for (const k in S.sep) for (const b of S.sep[k]) G.add(b.pid, 1, b.e, b.lot); S.sep = {}; S.pats = S.pats.filter(p => !p.gone); S.pats.forEach(p => { p.kim = ''; delete p.sah; }); S.team.forEach(s => { if (s.task && s.task.pid) s.task = null; }); G.enter(); return true;
     } catch (e) { console.warn('kayıt okunamadı', e); return false; }
   };
@@ -59,6 +59,10 @@ window.N = { on: false, host: true, me: 'ben', ad: 'Eczacı', peers: {}, flush()
     G.newDay(); G.enter();
   };
   G.duty = (n = G.S.day) => n % 4 === 3;
+  // online mahallede nöbet ve saat ortaktır: en eski açık dükkâna uyulur (M.oncu)
+  const nobM = e => e ? { b: 'Nöbet hatırlatması: bu gece bütün mahalle nöbetçi', m: 'Eczanenizin bu gece 22.30’a kadar açık kalması ve nöbet tabelasının asılması gerekmektedir.' } : { b: 'Bu gece nöbet yok', m: 'Mahallenin nöbet sırası bu gece değil. Kapanış 18.30.' };
+  G.nobet = (e, ses = 1) => { const S = G.S, d = S.d; e = !!e; if (!!d.duty === e) return; d.duty = e; d.end = e ? 1350 : 1110; const a = d.ann.find(a => a.k === 'Eczacı Odası'); if (a) Object.assign(a, nobM(e)); if (ses) G.duyur(e ? 'Bu gece bütün mahalle nöbetçi, kapanış 22.30' : 'Bu gece nöbet yok, kapanış 18.30'); UI.tick(); };
+  const mahSaat = () => { const o = N.host && window.M && M.oncu ? M.oncu() : null; if (!o) return 1; const S = G.S, d = S.d; if (!['sabah', 'gun'].includes(d.ph)) return 1; if (S.t < 1095) G.nobet(o.n); if (d.ph !== 'gun' || o.ph !== 1) return 1; let f = o.t - S.t; f = ((f + 330) % 660 + 660) % 660 - 330; return Math.abs(f) < 4 ? 1 : 1 + Math.max(-.3, Math.min(.35, f / 80)); };
   G.newDay = () => {
     const S = G.S, dy = S.day, duty = G.duty(); S.t = 510; S.rapor = null;
     S.d = { done: {}, ph: 'sabah', dirt: shuf([0, 1, 2, 3, 4]).slice(0, 4), sc: { klinik: [0, 0], iletisim: [0, 0], mevzuat: [0, 0], duzen: [0, 0], stok: [0, 0] }, notes: [], docs: [], ctrl: [], log: [], amb: [+(21 + R() * 4).toFixed(1), ri(42, 58)], served: 0, lost: 0, rev: 0, cost: 0, login: {}, readA: {}, scan: D.SCAN[(dy - 1) % D.SCAN.length], camp: pick(['agri', 'anti', 'kalp', 'solu', 'mide', 'vita']), ev: [], float0: S.till, moneyStart: S.money + S.till, duty, end: duty ? 1350 : 1110, med: 0, satT: 0, cashX: 0, card: 0, qr: 0, ozel: [], sula: [], kir: 0, ekip: {} };
@@ -78,7 +82,7 @@ window.N = { on: false, host: true, me: 'ben', ad: 'Eczacı', peers: {}, flush()
     const ev = S.d.ev; if (dy >= 2 && (dy % 3 === 2 || R() < .25)) ev.push([ri(680, 900), 'fridge']); if (dy >= 2 && R() < .5) ev.push([ri(620, 960), 'medula']);
     if (dy <= 2 || R() < .75) ev.push([ri(650, 960), 'mum']); if (dy > 4 && R() < .3) ev.push([ri(760, 1040), 'mum']);
     if (dy >= 2 && R() < (S.kacak.length ? .6 : .28)) ev.push([ri(700, 1030), 'denetim']);
-    if (!S.fat) G.sgkKur(S); G.sgkYat();
+    G.sgkYat();
     S.d.dueInv = S.inv.some(i => !i.paid && i.due <= dy);
   };
 
@@ -96,40 +100,31 @@ window.N = { on: false, host: true, me: 'ben', ad: 'Eczacı', peers: {}, flush()
     f('dirt', d.dirt.join(), () => W.dirt.forEach((m, i) => { m.visible = d.dirt.includes(i); m.h.userData.off = !m.visible; }));
     f('shut', d.ph === 'son' || !dn.shutter ? 1 : 0, (v, ilk) => { W.shutT = v; if (!ilk) SND.shutter(); }); f('lit', dn.lights && !dn.light2 ? 1 : 0, v => W.lit = v); f('air', dn.air ? 1 : 0, v => W.airM.material.color.setHex(v ? 0x7df0c0 : 0x444444)); f('sign', d.ph === 'gun' ? 1 : 0, v => W.setSign(v));
     f('crate', Math.min(4, S.deliv.length * 2 + (S.cart.length ? 1 : 0)), v => W.setCrates(v)); f('kacak', S.kacak.reduce((a, k) => a + k.q, 0), v => W.setKacak(v)); f('tema', JSON.stringify([S.ad, S.tema]), () => W.tema({ ad: S.ad, ...S.tema })); f('esya', JSON.stringify(S.esya), () => W.esyaKur(S.esya)); f('cay', S.upg.cay ? 1 : 0, v => { W.cay.visible = !!v; }); f('kedi', S.kedi.join(), v => { if (W.kedi) W.kedi.path = W.yol([W.kedi.g.position.x, W.kedi.g.position.z], S.kedi, .15); });
-    if (G.gunN != null && S.day !== G.gunN) { G.gunN = S.day; if (UI.cur) { UI.cur.o.force = 1; UI.close(); } G.ben.en = Math.min(100, G.ben.en + 60); G.konum(); } if (S.rapor && !o.rap) { o.rap = 1; UI.report(S.rapor); } if (!S.rapor) o.rap = 0;
+    if (G.gunN != null && S.day !== G.gunN) { G.gunN = S.day; if (UI.cur) { UI.cur.o.force = 1; UI.close(); } G.ben.en = Math.min(100, G.ben.en + 60); G.konum(); } if (S.rapor && !o.rap) { o.rap = 1; if (!N.misafir || M.isci) UI.report(S.rapor); else UI.toast('Burada gün bitti. Kapıdan çıkıp komşulara gidebilirsin'); } if (!S.rapor) o.rap = 0;
   };
 
-  // ---------- SGK geri ödemesi (SGK–TEB protokolü md. 3 ve 4) ----------
-  // Ay boyunca biriken reçeteler ay sonunda dönem sonlandırmayla faturalanır, izleyen ayın 15’ine kadar teslim edilir (teslim tarihi 15’i sayılır),
-  // 60 gün içinde örneklemeyle incelenir ve kesinti ile mahsuptan sonra kalan yatar: ocak faturası 15 nisanda. Aylıktan kesilen emekli katılım payı izleyen ayın sonunda gelir.
-  G.HIZ = 38.2; // reçete başı hizmet bedeli, en düşük ciro dilimi (Ek Protokol 2026/3); bu dilimde eczane iskontosu %0
-  const isg = d => { while (d.getDay() === 0 || d.getDay() === 6) d.setDate(d.getDate() + 1); return d; }, gk = d => d.getFullYear() * 1e4 + (d.getMonth() + 1) * 100 + d.getDate(), kg = k => new Date(Math.floor(k / 1e4), Math.floor(k / 100) % 100 - 1, k % 100);
+  // ---------- SGK geri ödemesi ----------
+  // Oyunda dönem 5 gündür: 5. günün akşamı fatura kesilir, 6. günün sabahı para hesaba geçer. Fatura unutulursa sistem keser, para yine yatar.
+  G.ALIS = .66; /* deponun eczaneye satış oranı */ G.HIZ = 90; G.SGKG = 5; // reçete başı hizmet bedeli; dönem günü
   G.ayAd = a => new Date(Math.floor(a / 12), a % 12, 1).toLocaleDateString('tr-TR', { month: 'long', year: 'numeric' });
-  G.kds = k => G.ds(kg(k));
-  G.sgkGun = (a, gec = 0) => gk(isg(new Date(Math.floor(a / 12), a % 12 + 3 + gec, 15)));
-  G.payGun = a => { const d = new Date(Math.floor(a / 12), a % 12 + 2, 0); while (d.getDay() === 0 || d.getDay() === 6) d.setDate(d.getDate() - 1); return gk(d); };
-  G.sonTes = a => gk(isg(new Date(Math.floor(a / 12), a % 12 + 1, 15)));
   G.gunNo = tarih => { let n = G.S.day; while (G.date(n) < tarih && n < 9999) n++; return n; };
-  G.aySon = () => G.date(G.S.day + 1).getMonth() !== G.date().getMonth();
-  const bosDonem = () => ({ ay: G.ym(), n: 0, hiz: 0, mah: 0, kp: 0, hata: 0 });
-  G.sgkKur = S => { // devralınan eczanenin önceki üç aya ait alacakları
-    const a = G.ym(), e = S.sgk || 0; S.sd = bosDonem(); S.sgk = Math.max(0, e); S.fat = [];
-    for (let k = 3; k >= 1; k--) { const ay = a - k, n = ri(330, 390), tut = Math.round(n * ri(205, 235)); S.fat.push({ id: 'sgk' + ay, ay, n, tut, hiz: Math.round(n * G.HIZ), mah: Math.round(n * 21), kp: Math.round(tut * .05), hata: Math.round(tut * ri(0, 2) / 100), st: k === 1 ? 'kes' : 'tes', od: G.sgkGun(ay), kpd: G.payGun(ay), kpo: G.payGun(ay) < gk(G.date()) ? 1 : 0, kes: 0, net: 0 }); }
+  G.sgkOd = (n = G.S.day) => (Math.floor((n - 1) / G.SGKG) + 1) * G.SGKG + 1; // sıradaki ödeme günü
+  G.sgkSon = () => G.S.day % G.SGKG === 0; G.aySon = G.sgkSon;
+  const bosDonem = () => ({ n: 0, hiz: 0, mah: 0, kp: 0, hata: 0, kes: 0 }), gad = (a, b) => `${G.ds(G.date(a))} – ${G.ds(G.date(b))}`;
+  G.sgkKur = S => { // devralınan eczanenin önceki üç aya ait alacakları: her dönem biri yatar
+    const a = G.ym(), od = G.sgkOd(S.day); S.sd = { ...bosDonem(), ...(S.sd && S.sd.n ? S.sd : {}) }; S.sgk = Math.max(0, S.sgk || 0); S.s5 = 1; S.fat = [];
+    for (let k = 3; k >= 1; k--) { const ay = a - k, n = ri(330, 390), tut = Math.round(n * ri(205, 235)); S.fat.push({ id: 'sgk' + ay, ad: G.ayAd(ay), n, tut, hiz: Math.round(n * 38), mah: Math.round(n * 21), kp: Math.round(tut * .05), hata: Math.round(tut * ri(0, 2) / 100), st: 'bek', od: od + (3 - k) * G.SGKG, kes: 0, net: 0 }); }
   };
-  // biriken dönemi listeye alır (ay değişince kendiliğinden, son iş günü akşamı elle)
-  G.donemAl = () => { const S = G.S, d = S.sd; if (!d || (!d.n && !S.sgk)) { S.sd = bosDonem(); return null; } const f = { id: 'sgk' + d.ay, ay: d.ay, n: d.n, tut: Math.round(S.sgk), hiz: Math.round(d.hiz), mah: Math.round(d.mah), kp: Math.round(d.kp), hata: Math.round(d.hata), st: 'acik', od: 0, kpd: 0, kpo: 0, kes: 0, net: 0 }; S.fat.push(f); S.sgk = 0; S.sd = bosDonem(); return f; };
-  G.faturaKes = f => { f.st = 'kes'; const gec = G.ym() > f.ay && G.date().getDate() > 7; G.sc('mevzuat', gec ? 3 : 8, 8, gec ? `${G.ayAd(f.ay)} dönemi ayın 7’sinden sonra sonlandırıldı.` : `${G.ayAd(f.ay)} dönemi zamanında sonlandırıldı.`); f.kpd = Math.max(G.payGun(f.ay), gk(G.date())); };
-  G.faturaVer = f => { const bu = gk(G.date()), gec = bu > G.sonTes(f.ay) ? Math.max(1, G.ym() - f.ay - (G.date().getDate() > 15 ? 0 : 1)) : 0; f.st = 'tes'; f.od = G.sgkGun(f.ay, gec); if (!f.kpd) f.kpd = G.payGun(f.ay); G.sc('mevzuat', gec ? 2 : 6, 6, gec ? `${G.ayAd(f.ay)} faturası geç teslim edildi, ödemesi ${G.kds(f.od)} tarihine kaldı.` : ''); G.S.d.done.sgkT = 1; };
+  // aylık düzendeki eski kayıtlar: bekleyen faturalar sıradaki ödeme günlerine dağılır
+  G.sgk5 = S => { if (S.s5) return; if (!S.fat || !S.sd) return G.sgkKur(S); const od = G.sgkOd(S.day); let k = 0; S.fat = S.fat.filter(f => f.st !== 'oden').map(f => ({ id: f.id, ad: G.ayAd(f.ay), n: f.n, tut: f.tut, hiz: f.hiz, mah: f.mah, kp: f.kpo ? 0 : f.kp || 0, hata: f.hata || 0, st: 'bek', od: od + k++ * G.SGKG, kes: 0, net: 0 })); S.sd = { ...bosDonem(), n: S.sd.n || 0, hiz: S.sd.hiz || 0, mah: S.sd.mah || 0, kp: S.sd.kp || 0, hata: S.sd.hata || 0 }; S.s5 = 1; };
+  G.faturaKes = () => { G.S.sd.kes = 1; G.S.d.done.sgk = 1; G.sc('mevzuat', 8, 8, 'SGK faturası zamanında kesildi.'); };
   // her sabah: günü gelen ödemeler hesaba geçer
   G.sgkYat = () => {
-    const S = G.S, bu = gk(G.date()), y = []; if (S.sd.ay < G.ym()) G.donemAl();
-    for (const f of S.fat) {
-      if (!f.kpo && f.kpd && f.kpd <= bu) { f.kpo = 1; if (f.kp) { S.money += f.kp; y.push(`${G.ayAd(f.ay)} emekli katılım payları: ${G.tl(f.kp)}.`); } }
-      if (f.st === 'tes' && f.od <= bu) { const o = f.tut ? f.hata / f.tut * (.7 + R() * .6) : 0; f.kes = Math.min(f.tut, Math.round(f.tut * o)); f.net = f.tut + f.hiz - f.kes - f.mah; f.st = 'oden'; S.money += f.net; y.push(`${G.ayAd(f.ay)} faturası: ${G.tl(f.net)} hesabına yattı.${f.kes ? ` Örneklemede %${(f.kes / f.tut * 100).toFixed(1).replace('.', ',')} hata bulundu, ${G.tl(f.kes)} kesildi.` : ' Örneklemede hata bulunmadı.'}`); }
-    }
-    S.fat = S.fat.filter(f => f.st !== 'oden' || !f.kpo || f.ay > G.ym() - 6);
-    if (y.length) S.d.ann.push({ k: 'SGK', b: 'Ödeme hesabına yattı', m: y.join(' ') });
-    const ks = S.fat.find(f => f.st === 'kes'); if (ks && bu > G.sonTes(ks.ay)) G.sc('mevzuat', 0, 4, `${G.ayAd(ks.ay)} SGK faturası hâlâ teslim edilmedi, ödeme gecikiyor.`);
+    const S = G.S, y = []; G.sgk5(S);
+    if ((S.day - 1) % G.SGKG === 0 && S.day > 1 && (S.sd.n || S.sgk)) { const d = S.sd; S.fat.push({ id: 'sgkd' + S.day, ad: gad(S.day - G.SGKG, S.day - 1), n: d.n, tut: Math.round(S.sgk), hiz: Math.round(d.hiz), mah: Math.round(d.mah), kp: Math.round(d.kp), hata: Math.round(d.hata), st: 'bek', od: S.day, kes: 0, net: 0 }); if (!d.kes) G.sc('mevzuat', 2, 6, 'SGK faturası kesilmedi, dönemi sistem kapattı.'); S.sgk = 0; S.sd = bosDonem(); }
+    for (const f of S.fat) if (f.st === 'bek' && f.od <= S.day) { const o = f.tut ? f.hata / f.tut * (.7 + R() * .6) : 0; f.kes = Math.min(f.tut, Math.round(f.tut * o)); f.net = f.tut + f.hiz + f.kp - f.kes - f.mah; f.st = 'oden'; S.money += f.net; y.push(`${f.ad} faturası: ${G.tl(f.net)} hesabına yattı.${f.kes ? ` Hatalı reçeteler için ${G.tl(f.kes)} kesildi.` : ''}`); }
+    S.fat = S.fat.filter(f => f.st !== 'oden' || f.od > S.day - 30);
+    if (y.length) { S.d.ann.push({ k: 'SGK', b: 'Ödeme hesabına yattı', m: y.join(' ') }); S.d.sgkY = Math.round(S.fat.filter(f => f.od === S.day).reduce((a, f) => a + f.net, 0)); }
   };
   // muayene ve reçete katılım payı: eczane SGK adına tahsil eder, sonra alacağından düşülür
   G.MUA = [['Devlet hastanesi', 50], ['Eğitim ve araştırma hastanesi', 90], ['Özel hastane', 100]];
@@ -146,9 +141,8 @@ window.N = { on: false, host: true, me: 'ben', ad: 'Eczacı', peers: {}, flush()
     t('deliv', 'Gece siparişini teslim al', 'sabah', 'crate'); if (n.deliv) t('shelve', `Gelen ürünleri rafa yerleştir (${S.cart.length} kalem)`, 'sabah', S.cart.length ? 'p:' + S.cart[0].pid : '', !S.cart.length);
     t('open', 'Tabelayı AÇIK yap', 'sabah', 'sign');
     t('scan', `Miad taraması: ${D.CATS[d.scan].ad}`, 'gun', 'miad:' + d.scan); t('order', G.crit().length ? `Depoya sipariş geç (${G.crit().length} ürün kritik)` : 'Kritik stok yok, sipariş gerekmiyor', 'gun', 'pc', !!n.order || (d.ph !== 'sabah' && !G.crit().length)); if (d.dueInv) t('inv', 'Vadesi gelen depo faturasını öde', 'gun', 'pc', !S.inv.some(i => !i.paid && i.due <= S.day));
-    const fa = S.fat.find(f => f.st === 'acik'), fk = S.fat.find(f => f.st === 'kes' && f.ay < G.ym()); if (fa) t('sgkA', `Açık kalan SGK dönemini sonlandır: ${G.ayAd(fa.ay)}`, 'gun', 'pc'); if (S.day > 1 && (fk || n.sgkT)) t('sgkT', fk ? `${G.ayAd(fk.ay)} faturasını SGK’ya teslim et (son gün ${G.kds(G.sonTes(fk.ay))})` : 'SGK faturası teslim edildi', 'gun', 'pc', !fk);
     if (d.ctrl.length) t('ctrl', `Renkli reçete kaydı (${d.ctrl.filter(c => !c.ok).length} bekliyor)`, 'gun', 'pc', d.ctrl.every(c => c.ok));
-    t('close', `Tabelayı KAPALI yap (${G.hm(d.end)})`, 'aksam', 'sign'); t('z', 'Z raporu al, nakdi say', 'aksam', 'till'); t('docs', 'Reçete evrakını ayır', 'aksam', 'desk'); t('fr2', 'Akşam buzdolabı kaydını gir', 'aksam', 'fridge'); if (G.aySon() || n.sgk) t('sgk', `SGK dönemini sonlandır: ${G.ayAd(G.ym())}`, 'aksam', 'pc'); t('light2', 'Işıkları söndür', 'aksam', 'lights'); t('shut2', 'Kepengi indir, günü bitir', 'aksam', 'shutter');
+    t('close', `Tabelayı KAPALI yap (${G.hm(d.end)})`, 'aksam', 'sign'); t('z', 'Z raporu al, nakdi say', 'aksam', 'till'); t('docs', 'Reçete evrakını ayır', 'aksam', 'desk'); t('fr2', 'Akşam buzdolabı kaydını gir', 'aksam', 'fridge'); if (G.sgkSon() || n.sgk) t('sgk', 'SGK faturasını kes, para yarın sabah yatar', 'aksam', 'pc'); t('light2', 'Işıkları söndür', 'aksam', 'lights'); t('shut2', 'Kepengi indir, günü bitir', 'aksam', 'shutter');
     return o;
   };
   // birlikte oynarken hastayı ilk karşılayanın adı üstünde görünür (p.sah); diğerleri de yardım edebilir, kişi oyundan çıkarsa hasta boşa düşer
@@ -229,11 +223,11 @@ window.N = { on: false, host: true, me: 'ben', ad: 'Eczacı', peers: {}, flush()
     b.go([[0, 7.7], [0, 4.6], [1.4, 1.5], [4.4, 1.1], [4.4, -1.3], [5.35, -1.9]], () => { if (o && N.host) { S.deliv.push(o); G.duyur(`${D.DEPO.find(x => x.id === o.depo).ad} teslimatı geldi`); } b.g.remove(box); b.hold = false; SND.dus(); b.go([[4.4, -1.3], [4.4, 1.1], [1.4, 1.5], [0, 4.6], [0, 7.7], [-13, 7.7]], () => { b.del(); G.KV.splice(G.KV.indexOf(v), 1); }); });
   };
   G.accept = (o, ch) => {
-    const S = G.S; let ok = 0, cost = 0; o.rows.forEach((r, i) => { const c = ch[i] || 'kabul', good = c === r.pr; ok += good; const q = c === 'iade' ? 0 : r.got; if (q) { S.cart.push({ pid: r.pid, q, e: r.e, lot: r.lot, t: S.t, cold: r.cold, spoil: r.cold && r.t > 8 ? 1 : 0 }); cost += (c === 'eksik' ? r.got : r.inv) * (r.cost || P[r.pid].fiyat * .74); } });
+    const S = G.S; let ok = 0, cost = 0; o.rows.forEach((r, i) => { const c = ch[i] || 'kabul', good = c === r.pr; ok += good; const q = c === 'iade' ? 0 : r.got; if (q) { S.cart.push({ pid: r.pid, q, e: r.e, lot: r.lot, t: S.t, cold: r.cold, spoil: r.cold && r.t > 8 ? 1 : 0 }); cost += (c === 'eksik' ? r.got : r.inv) * (r.cost || P[r.pid].fiyat * G.ALIS); } });
     G.sc('stok', ok, o.rows.length, ok === o.rows.length ? 'Teslimattaki bütün uyumsuzlukları yakaladınız.' : `Teslimatta ${o.rows.length - ok} satır yanlış işlendi (eksik, hasarlı, miadı yakın veya soğuk zinciri kırık ürün).`);
     const dp = D.DEPO.find(x => x.id === o.depo); S.inv.push({ id: G.uid('f'), depo: dp.ad, tut: Math.round(cost), due: G.gunNo(G.plus(dp.vade)), paid: 0 }); const i = S.deliv.findIndex(x => x.id === o.id); if (i >= 0) S.deliv.splice(i, 1); if (o.gece) G.fin('deliv', 'stok'); UI.tick(); return ok;
   };
-  G.order = (dep, cart) => { const S = G.S, dp = D.DEPO.find(x => x.id === dep), rows = Object.entries(cart).filter(x => x[1] > 0).map(([id, q]) => { const mf = dp.mf && (dep !== 'ege' || P[id].cat === S.d.camp) ? Math.floor(q / dp.mf[0]) * dp.mf[1] : 0, r = row(id, q + mf, .15); r.cost = P[id].fiyat * .74 * dp.car * q / (q + mf); return r; }); S.orders.push({ id: G.uid('o'), depo: dep, rows, eta: S.t + dp.sure }); const tot = rows.reduce((a, r) => a + r.cost * r.inv, 0); if (!S.d.done.order) G.fin('order', 'stok'); UI.toast(`Sipariş alındı, yaklaşık ${G.hm(S.t + dp.sure)}`); return tot; };
+  G.order = (dep, cart) => { const S = G.S, dp = D.DEPO.find(x => x.id === dep), rows = Object.entries(cart).filter(x => x[1] > 0).map(([id, q]) => { const mf = dp.mf && (dep !== 'ege' || P[id].cat === S.d.camp) ? Math.floor(q / dp.mf[0]) * dp.mf[1] : 0, r = row(id, q + mf, .15); r.cost = P[id].fiyat * G.ALIS * dp.car * q / (q + mf); return r; }); S.orders.push({ id: G.uid('o'), depo: dep, rows, eta: S.t + dp.sure }); const tot = rows.reduce((a, r) => a + r.cost * r.inv, 0); if (!S.d.done.order) G.fin('order', 'stok'); UI.toast(`Sipariş alındı, yaklaşık ${G.hm(S.t + dp.sure)}`); return tot; };
 
   // ---------- hastalar ----------
   G.etki = k => Math.min({ sabir: .5, gelir: 1600, itibar: 4, ilgi: .5 }[k], G.S.esya.reduce((a, e) => a + ((D.ESYA[e.k] && D.ESYA[e.k].et || {})[k] || 0), 0));
@@ -262,7 +256,7 @@ window.N = { on: false, host: true, me: 'ben', ad: 'Eczacı', peers: {}, flush()
   };
   // boş yer bul: tezgâh → koltuk → ayakta
   const yerBul = p => { const o = G.pats.filter(x => x !== p && !x.gone), us = o.map(x => x.slot), s = [1, 0, 2].find(i => !us.includes(i)); if (s != null) { p.slot = s; delete p.seat; delete p.ayk; p.at = 0; if (p.st === 'queue') p.st = 'walk'; return; } if (p.st === 'queue' && (p.seat != null || p.ayk != null)) return; p.st = 'queue'; const k = o.map(x => x.seat), n = G.oturak().length; for (let i = 0; i < n; i++) if (!k.includes(i)) { p.seat = i; return; } const a = o.map(x => x.ayk); p.ayk = [0, 1, 2, 3].find(i => !a.includes(i)) ?? 0; };
-  G.oturak = () => [...W.seats.map(([x, z]) => [x, z, Math.PI, [x, 4.3]]), ...G.S.esya.flatMap(e => ((D.ESYA[e.k] || {}).otur || []).map(([ox, oz]) => { const c = Math.cos(e.r), s = Math.sin(e.r), t = (a, b) => [e.x + a * c + b * s, e.z - a * s + b * c]; const q = t(ox, oz); return [q[0], q[1], e.r, t(ox, oz + .75)]; }))];
+  G.oturak = () => [...W.seats.map(([x, z]) => { const a = W.sbNokta('koltuk', x, z), b = W.sbNokta('koltuk', x, 4.3); return [a[0], a[1], Math.PI + a[2], [b[0], b[1]]]; }), ...G.S.esya.flatMap(e => ((D.ESYA[e.k] || {}).otur || []).map(([ox, oz]) => { const c = Math.cos(e.r), s = Math.sin(e.r), t = (a, b) => [e.x + a * c + b * s, e.z - a * s + b * c]; const q = t(ox, oz); return [q[0], q[1], e.r, t(ox, oz + .75)]; }))];
   const AYK = [[-1.5, 2.9], [1, 3], [-3.3, 3.1], [-.3, 3.7]];
 
   // ---------- görüntüler: durumdan türetilir ----------
@@ -290,7 +284,7 @@ window.N = { on: false, host: true, me: 'ben', ad: 'Eczacı', peers: {}, flush()
     // çalışanlar
     const YER = [[2.7, -1.7], [3.7, -1.6], [-5.1, -1.5], [.3, -2.2], [-2.9, -1.9], [1.6, -2.3]];
     S.team.forEach((s, i) => {
-      let v = G.TV[s.id]; if (!v) { v = G.TV[s.id] = { b: W.person(s.lk || (s.lk = W.look(s.g, s.yas, { coat: true, top: D.ROL[s.rol].onl, pan: '#2f3e52', cane: false, bag: false, sc: s.g === 'k' ? .96 : 1.01 }))) }; v.h = W.hit('is:' + s.id, () => `${s.ad}, ${D.ROL[s.rol].ad.toLowerCase()}`, .6, 1.8, .6, 0, .9, 0, 0, v.b.g); v.b.g.position.set(...(S.t < 520 ? [5.05, 0, -4.8] : [YER[i % 6][0], 0, YER[i % 6][1]])); }
+      let v = G.TV[s.id]; if (!v) { v = G.TV[s.id] = { b: W.person(s.lk || (s.lk = W.look(s.g, s.yas, { coat: true, top: D.ROL[s.rol].onl, pan: '#2f3e52', cane: false, bag: false, sc: s.g === 'k' ? .96 : 1.01 })), 2.7) }; v.h = W.hit('is:' + s.id, () => `${s.ad}, ${D.ROL[s.rol].ad.toLowerCase()}`, .6, 1.8, .6, 0, .9, 0, 0, v.b.g); v.b.g.position.set(...(S.t < 520 ? [5.05, 0, -4.8] : [YER[i % 6][0], 0, YER[i % 6][1]])); }
       const gec = s.gec && S.t < s.gec; v.b.g.visible = !gec && !v.dis; v.h.userData.off = !v.b.g.visible; const k = gec ? 'gec' : s.task ? s.task.k + (s.task.pid || '') : 'bos' + i;
       if (k !== v.key && !gec) { const one = v.key; v.key = k; v.dis = 0; v.b.is = false; let pts, y = Math.PI; const t = s.task && s.task.k, hp = s.task && s.task.pid && S.pats.find(p => p.id === s.task.pid), sx = hp && hp.slot >= 0 ? W.slots[hp.slot] : 0, geri = one === 'mola' ? [[5.05, -5.6], [5.05, -3.2], [4.5, -1.7]] : /^(temiz|evde)/.test(one || '') ? [[4.4, 1.2], [4.4, -1.5]] : [];
         if (!t) { pts = [[...YER[i % 6]]]; y = 0; } else pts = { raf: [[5.1, -1.8], [-2, -2.9], [-5, -2.9], [1, -2.9]], temiz: [[4.4, -1.5], [4.4, 1.2], [1, 2.2], [-2, 3], [-3.6, 3.4]], topla: [[sx, -2.9], [-4, -2.9], [1.5, -2.9], [sx, -.75]], miad: [[-3, -2.9], [0, -2.9], [-5, -2.9]], mola: [[4.5, -1.7], [5.05, -3.2], [5.05, -5.6], [3.8, -6.4]], egitim: [[1.8, -1.5]], al: [[sx, -.75], [sx + 1, -2.9], [sx, -.75]], rx: [[sx, -.75], [-1.9, -.8], [sx - 1, -2.9], [sx, -.75]], dn: [[sx, -.75]], evde: [[4.4, -1.5], [4.4, 1.2], [1, 3.4], [0, 5], [0, 7.7], [13, 7.7]] }[t] || [[...YER[i % 6]]]; if (['al', 'rx', 'dn', 'temiz', 'egitim'].includes(t)) y = 0;
@@ -324,8 +318,8 @@ window.N = { on: false, host: true, me: 'ben', ad: 'Eczacı', peers: {}, flush()
   G.odendi = (p, alinan) => { if (p.ode === 'nakit') { SND.para(); UI.odendiK = 1; setTimeout(SND.kapat, 250); } G.sell(p, alinan); const f = p.borc.fark; G.bye(p, p.puan - (f > 15 ? 8 : 0), f > 15 && R() < .5 ? `${G.tl(f)} fark ağır geldi ama sağ olun.` : undefined); UI.tick(); };
 
   // ---------- çalışanlar ----------
-  G.JOB = { raf: ['Ürünleri rafa yerleştir', 14, 13], temiz: ['Temizlik yap', 10, 10], topla: ['Bekleyen reçeteyi topla', 5, 7], miad: ['Bugünkü rafın miadını tara', 25, 13], al: ['Ürün soran hastaya bak', 6, 6], dn: ['Danışan hastaya bak', 8, 7], rx: ['Reçeteli hastaya bak', 13, 10], evde: ['Eve teslimata git', 40, 12], mola: ['Mola ver', 25, -45], egitim: ['Eğitim ver', 30, 12] };
-  const aciksiz = (k) => G.pats.find(p => !p.gone && p.at && !p.kim && !sahip(p) && p.kind === k && p.st === 'counter' && p.pat < .93);
+  G.JOB = { raf: ['Ürünleri rafa yerleştir', 6, 8], temiz: ['Temizlik yap', 4.5, 6], topla: ['Bekleyen reçeteyi topla', 2, 4], miad: ['Bugünkü rafın miadını tara', 10, 8], al: ['Ürün soran hastaya bak', 2.6, 3], dn: ['Danışan hastaya bak', 3.4, 4], rx: ['Reçeteli hastaya bak', 5, 5], evde: ['Eve teslimata git', 22, 8], mola: ['Mola ver', 10, -60], egitim: ['Eğitim ver', 15, 8] };
+  const aciksiz = (k) => G.pats.find(p => !p.gone && p.at && !p.kim && !sahip(p) && p.kind === k && p.st === 'counter' && p.pat < .98);
   const TOP = () => G.pats.find(p => p.st === 'collect' && !p.gone && G.eksik(p).some(id => G.qty(id)) && !G.S.team.some(s => s.task && s.task.k === 'topla' && s.task.pid === p.id));
   G.isVar = (s, k) => { const S = G.S, d = S.d, gun = d.ph === 'gun', yok = x => !S.team.some(t => t !== s && t.task && t.task.k === x); return !!({ raf: () => S.cart.length && yok('raf'), temiz: () => d.dirt.length && yok('temiz'), topla: () => gun && TOP(), miad: () => gun && !d.done.scan && yok('miad'), al: () => gun && aciksiz('al'), dn: () => gun && aciksiz('dn'), rx: () => gun && !(S.t < d.med) && aciksiz('rx') && !aciksiz('rx').maj, evde: () => gun && S.t < d.end - 60 && S.t > (s.evT || 0), mola: () => s.en < 90, egitim: () => s.sk < 3 }[k] || (() => 0))(); };
   G.assignJob = (s, k) => { const S = G.S, j = G.JOB[k], h = D.HUY[s.huy][3], t = { k, end: S.t + j[1] / (k === 'mola' || k === 'egitim' ? 1 : (.75 + s.sk * .25) * h.hiz) }, p = k === 'topla' ? TOP() : ['al', 'dn', 'rx'].includes(k) ? aciksiz(k) : null; if (p) { t.pid = p.id; if (k !== 'topla') p.kim = s.id; } s.task = t; UI.tick(); };
@@ -335,7 +329,7 @@ window.N = { on: false, host: true, me: 'ben', ad: 'Eczacı', peers: {}, flush()
     if (k === 'raf') { S.cart.splice(0).forEach(c => G.add(c.pid, c.q, c.e, c.lot)); d.ekip.raf = 1; m = 'ürünleri raflara yerleştirdi'; } if (k === 'temiz') { d.dirt = []; d.done.clean = 1; m = 'temizliği bitirdi'; }
     if (k === 'topla' && p) { const ek = G.eksik(p); ek.forEach(id => { let x = id; if (hata(s, .15)) x = pick(Object.keys(P).filter(a => P[a].cat === P[id].cat && G.qty(a))) || id; kutuAl(x, p.haz); }); if (ek.length) m = `${p.ad} için ilaçları tezgâha koydu, kontrol et`; }
     if (k === 'miad') { for (const q of Object.values(P)) if (q.cat === d.scan) (S.stock[q.id] || []).slice().forEach(l => { if (l.e <= G.ym() + 3) G.rem(q.id, l.lot); }); G.fin('scan', 'stok', 4, 5, `Miad taramasını ${s.ad} yaptı.`); m = 'miad taramasını bitirdi'; } if (k === 'egitim') { s.sk = Math.min(3, s.sk + .25); s.mor = kl(s.mor + 4); m = 'eğitimi tamamladı, hata payı azaldı'; } if (k === 'mola') m = 'dinlenmiş olarak döndü';
-    if (k === 'evde') { s.evT = S.t + 70; const g = ri(140, 420); S.money += g; d.rev += g; d.ekip.evde = (d.ekip.evde || 0) + g; G.rep(.4); m = `teslimatı yaptı, ${G.tl(g)} satış`; }
+    if (k === 'evde') { s.evT = S.t + 70; const g = ri(350, 950); S.money += g; d.rev += g; d.ekip.evde = (d.ekip.evde || 0) + g; G.rep(.4); m = `teslimatı yaptı, ${G.tl(g)} satış`; }
     if (k === 'al' && p) { const id = p.c.pid; if (p.c.rx && !hata(s, .22)) { G.bye(p, 58, 'Reçetesiz olmuyormuş, peki.'); m = `${p.ad} için reçetesiz satışı reddetti`; } else if (!G.qty(id)) { G.bye(p, 44, 'Yokmuş, başka yere bakayım.'); m = `${D.pn(id)} isteyen hastayı ürün bitti diye gönderdi`; bad = 1; } else { if (p.c.rx) { G.sc('mevzuat', 0, 8, `${s.ad}, ${D.pn(id)} ürününü reçetesiz sattı.`); bad = 1; } G.rem(id, S.stock[id][0].lot, 1); p.need = [{ pid: id, n: 1, d: '' }]; p.ode = 'temassiz'; p.borc = G.price(p); G.sell(p, p.borc.top); G.bye(p, 66 + (h.sat || 0)); m = `${D.pn(id)} sattı${bad ? ' ama reçeteye tabiydi!' : ''}`; } }
     if (k === 'dn' && p) { const o = hata(s, .12) ? p.c.o.find(x => !x[1]) || p.c.o[0] : p.c.o.find(x => x[1] === 2); G.sc('klinik', o[1] * 2, 4, o[1] ? '' : `${s.ad}, ${p.ad} için yanlış karar verdi: ${o[2]}`); if (o[3] && o[1] && G.qty(o[3])) { G.rem(o[3], S.stock[o[3]][0].lot, 1); p.need = [{ pid: o[3], n: 1, d: '' }]; p.ode = 'temassiz'; p.borc = G.price(p); G.sell(p, p.borc.top); } G.bye(p, (o[1] ? 74 : 30) + (h.sat || 0)); m = `${p.ad} ile ilgilendi`; bad = !o[1]; }
     if (k === 'rx' && p) { const i = p.c.i, ye = hata(s, .14); if (i && ye) { G.sc('klinik', 0, 5, `${s.ad} hatayı kaçırdı. ${p.ad}: ${i.n}`); p.harm = i.son; if (['rapor', 'erken', 'kimlik'].includes(i.t)) p.sgkH = 1; G.rep(-2); bad = 1; } else G.sc('klinik', 5, 5); if (i && !ye && ['rapor', 'erken', 'kimlik'].includes(i.t)) { G.bye(p, 64, 'Anladım, düzeltip geleceğim.'); m = `${p.ad}: reçeteyi haklı olarak geri çevirdi`; } else { const L = i && !ye ? i.L.map(l => ({ pid: l[0], n: l[2] })) : p.L.map(l => ({ pid: l.pid, n: l.n })); L.forEach(l => { if (G.qty(l.pid) < l.n) { const e = D.eq(l.pid).find(x => G.qty(x.id) >= l.n); if (e) l.pid = e.id; } }); if (!L.length || L.some(l => G.qty(l.pid) < l.n)) { G.bye(p, 52, 'Akşama uğrarım o zaman.'); m = `${p.ad} için eksik ilacı not aldı`; } else { L.forEach(l => { for (let a = 0; a < l.n; a++) G.rem(l.pid, S.stock[l.pid][0].lot, 1); }); p.need = L; p.borc = G.price(p); p.ode = 'temassiz'; G.sell(p, p.borc.top); d.docs.push({ ad: p.cad || p.ad, br: p.c.br, t: 'A', m: L.map(l => D.pn(l.pid)).join(', ') }); G.bye(p, 74 + (h.sat || 0)); m = `${p.ad} için reçeteyi karşıladı`; } } }
@@ -360,7 +354,7 @@ window.N = { on: false, host: true, me: 'ben', ad: 'Eczacı', peers: {}, flush()
     acc += dt; if (acc > .4) { acc = 0; W.showFridge(S.fr.t, S.fr.t > 8); W.showAmb(S.d.amb[0], S.d.amb[1]); UI.live(); const n = S.pats.filter(p => !p.gone).length; if (n < hs) G.artan(); hs = n; } if (S.fr.t > 8 && (alarm -= dt) < 0) { SND.alarm(); alarm = 2.5; }
     if (!G.run || (UI.hold && !N.dolu())) return; const d = S.d, kal = Object.keys(N.peers).length; G.ben.en = kl(G.ben.en - dt * (C.kos ? .5 : .028)); if (!N.host || d.ph === 'son') return;
     const act = G.pats.some(p => !p.gone); if (G.fast && (act || d.ph !== 'gun' || UI.cur || S.fr.t > 8 || N.dolu())) { G.fast = false; UI.tick(); }
-    const rate = N.dolu() ? (d.ph === 'gun' ? .36 : .17) : d.ph === 'gun' ? (G.fast ? 9 : UI.cur ? .2 : .46) : UI.cur ? .1 : .19, m = dt * rate; S.t = Math.min(1435, S.t + m);
+    const rate = N.dolu() ? (d.ph === 'gun' ? .36 : .17) : d.ph === 'gun' ? (G.fast ? 9 : UI.cur ? .2 : .46) : UI.cur ? .1 : .19, m = dt * rate * mahSaat(); S.t = Math.min(1435, S.t + m);
     if (d.kur && S.t >= d.kur) { d.kur = 0; if (!d.done.deliv) G.courier(G.nightOrder()); }
     if (d.ph === 'sabah' && S.t >= 585 && !UI.cur && d.done.shutter && d.done.lights) { G.duyur('Kapıda hastalar birikti, eczane açıldı', 1); G.tasks().filter(t => t.ph === 'sabah' && !t.ok && t.id !== 'open').forEach(t => G.sc('duzen', 0, 5, 'Açılışta eksik kaldı: ' + t.tx)); G.open(); }
     // sürekli gelen hastalar
@@ -388,7 +382,7 @@ window.N = { on: false, host: true, me: 'ben', ad: 'Eczacı', peers: {}, flush()
     S.inv.filter(i => !i.paid && i.due < S.day).forEach(i => { i.tut = Math.round(i.tut * 1.02); G.sc('stok', 0, 4, `${i.depo} faturasının vadesi geçti, %2 vade farkı eklendi.`); }); S.inv = S.inv.filter(i => !i.paid || i.due > S.day - 4);
     // onaysız ürünler kendi kendine satılır, zarar verir
     for (const k of S.kacak.slice()) { const n = Math.min(k.q, ri(0, 2)); k.q -= n; if (n) { S.money += n * k.f * 2; d.notes.push(['klinik', -1, `Tezgâhtaki “${k.ad}” ürününden ${n} kutu satıldı. Ruhsatsız ürünün içeriği ve etkisi bilinmez.`]); if (R() < .45) { G.rep(-7); G.sc('klinik', 0, 12, `“${k.ad}” alan bir hasta acile kaldırıldı. Ürün Sağlık Bakanlığı onaylı değildi.`); } } if (k.q <= 0) S.kacak.splice(S.kacak.indexOf(k), 1); }
-    d.gider = 1400 + S.day * 20; d.diger = Math.round(1300 + S.rep * 38); d.esyaG = Math.round(G.etki('gelir')); d.maas = S.team.reduce((a, s) => a + G.ucret(s), 0); S.money += d.diger + d.esyaG - d.gider - d.maas; G.rep(G.etki('itibar'));
+    d.gider = 1400 + S.day * 20; d.diger = Math.round(3500 + S.rep * 80); d.esyaG = Math.round(G.etki('gelir')); d.maas = S.team.reduce((a, s) => a + G.ucret(s), 0); S.money += d.diger + d.esyaG - d.gider - d.maas; G.rep(G.etki('itibar'));
     for (const s of S.team.slice()) { s.mor = kl(s.mor + (s.uc >= s.ist ? 2 : -3) + (s.en < 20 ? -6 : 1)); if (s.mor < 12) { d.notes.push(['stok', -1, `${s.ad} işten ayrıldı: “Hocam bu koşullarda devam edemiyorum.”`]); S.team.splice(S.team.indexOf(s), 1); } }
     const pc = {}; let a = 0, w = 0; for (const k in d.sc) { const [g, m] = d.sc[k]; pc[k] = m ? Math.round(g / m * 100) : null; const z = { klinik: 3, iletisim: 2, mevzuat: 2, duzen: 1, stok: 1 }[k]; if (m) { a += pc[k] * z; w += z; } } const top = Math.round(a / w) || 0, st = top >= 90 ? 5 : top >= 78 ? 4 : top >= 62 ? 3 : top >= 45 ? 2 : 1; S.stars += st; S.hist.push({ id: 'g' + S.day, g: S.day, top, st, rev: Math.round(d.rev) }); S.hist = S.hist.slice(-20); S.rapor = { pc, top, st, sat: d.served ? Math.round(d.satT / d.served) : 0, gun: S.day };
   };

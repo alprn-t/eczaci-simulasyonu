@@ -98,11 +98,11 @@
 
   // ---------- çalışanlar ----------
   D.ROL = {
-    kalfa: { ad: 'Eczane teknisyeni', n: 'Rafları yerleştirir, reçeteleri toplar, miad tarar.', is: ['raf', 'topla', 'miad'], uc: 34000, onl: '#1487a0' },
-    tezgah: { ad: 'Tezgâh elemanı', n: 'Reçetesiz ürün soran hastalara bakar.', is: ['al', 'raf'], uc: 30000, onl: '#c98a12' },
-    eczaci: { ad: 'İkinci eczacı', n: 'Bekleyen reçetelere ve danışmaya bakar.', is: ['rx', 'dn', 'topla'], uc: 62000, onl: '#0f5e57' },
+    kalfa: { ad: 'Eczane teknisyeni', n: 'Rafları yerleştirir, reçeteleri toplar, miad tarar; boş kalınca ürün soranlara bakar.', is: ['topla', 'raf', 'al', 'miad', 'temiz'], uc: 34000, onl: '#1487a0' },
+    tezgah: { ad: 'Tezgâh elemanı', n: 'Reçetesiz ürün soran hastalara bakar; boş kalınca reçete toplar ve raf dizer.', is: ['al', 'topla', 'raf', 'temiz'], uc: 30000, onl: '#c98a12' },
+    eczaci: { ad: 'İkinci eczacı', n: 'Bekleyen reçetelere ve danışmaya bakar; boş kalınca ürün soranlarla ilgilenir.', is: ['rx', 'dn', 'topla', 'al', 'raf'], uc: 62000, onl: '#0f5e57' },
     temizlik: { ad: 'Temizlik görevlisi', n: 'Gün boyu yerleri ve tezgâhları temiz tutar.', is: ['temiz', 'raf'], uc: 26000, onl: '#6a4fb0' },
-    kurye: { ad: 'Kurye', n: 'Evden çıkamayan hastalara siparişlerini götürür.', is: ['evde', 'raf'], uc: 29000, onl: '#d1122d' }
+    kurye: { ad: 'Kurye', n: 'Evden çıkamayan hastalara siparişlerini götürür.', is: ['evde', 'raf', 'topla', 'temiz'], uc: 29000, onl: '#d1122d' }
   };
   D.HUY = {
     titiz: ['Titiz', 'Az hata yapar, biraz yavaştır.', 'Önceki patronum “sen kontrol ettiysen tamamdır” derdi.', { hata: .5, hiz: .88 }],

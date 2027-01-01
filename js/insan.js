@@ -30,7 +30,7 @@
   const renkM = (ad, slot, c, k) => { const m = MD.malz(ad).clone(); m.userData = {}; const q = MD.mt[ad]; if (c) m.color.set(c).multiplyScalar(k || 1); if (slot === 'dis' || slot === 'goz') m.color.set('#ffffff'); m.envMapIntensity = slot === 'ten' ? .6 : .8; if (q.maske) { m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', 'vec4 tK = texture2D(map, vMapUv); diffuseColor.rgb = mix(tK.rgb, tK.rgb * diffuseColor.rgb, clamp(tK.a * 2. - 1., 0., 1.));'); }; m.customProgramCacheKey = () => 'maske'; } return m; };
   const KR = () => KR.k || (KR.k = new THREE.Sphere(new THREE.Vector3(0, .9, 0), 1.3));
 
-  W.person = function (o) {
+  W.person = function (o, hz) { if (hz) o = { ...o, speed: hz };
     const T = THREE, g = new T.Group(), P = { g, o, B: null, ph: Math.random() * 6, sp: 0, path: [], sit: false, konus: 0, goz: 1 + Math.random() * 3, bd: beden(o), ot: 0 }, sc0 = P.bd[0] === 'c' ? Math.max(.62, (o.sc || .6) * 1.45) : o.sc || 1, en0 = o.en || 1; let sc = sc0, en = en0, silindi = false;
     const [gg, gm] = golG(), sh = new T.Mesh(gg, gm); sh.rotation.x = -PI / 2; sh.position.y = .02; sh.renderOrder = 2; g.add(sh); P.sh = sh; W.scene.add(g); P.boyut = (a, b) => { sc = a; en = b; g.scale.set(a * b, a, a * b); if (o.kil && P.B) { const t = Math.pow(b, -.8); P.B.boyun.scale.set(t, 1, t); } }; P.boyut(sc, en);
     const giy = pk => {
