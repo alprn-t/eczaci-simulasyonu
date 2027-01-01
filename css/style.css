@@ -326,3 +326,4 @@ body.klv #panel{padding-bottom:calc(var(--klv,0px) + 10px)}body.klv #panel .card
 a.dis{display:inline-block;margin:0 8px 8px 0;padding:16px 26px;border-radius:var(--r);background:var(--red);color:#fff;font-weight:700;text-decoration:none}
 @media(max-height:520px){#kur{top:12px;right:calc(14px + env(safe-area-inset-right));min-height:48px;padding:6px 14px;font-size:16px}#kur small{font-size:12px}}
 #title>#kur{zoom:1}
+.kar .in>.main{position:sticky;bottom:-8px;width:100%;text-align:center;box-shadow:0 0 0 10px var(--w),0 26px 0 10px var(--w)}
