@@ -74,6 +74,28 @@
     { r: 1, pid: 'spf', n: 8, ind: .7, say: 'Hocam kolay gelsin, dermokozmetik temsilcisiyim. Güneş ürünlerinde erken sezon fiyatı var.', k: { ruhsat: 'Kozmetik ürün bildirimi yapılmış, kaydı burada.', its: 'Sorgu: ürün bildirimi kayıtlı.', fatura: 'E-fatura kesiyoruz, 60 gün vade.', kutu: 'Türkçe etiket, üretici ve ithalatçı bilgisi tam.' } }
   ];
 
+  // Uygun fiyatlı, ruhsatlı teklifler: ürün stoğa göre seçilir. i: fiyat oranı, az: rafta azalmışsa, mf: bedava kutu, ay: miada kalan ay
+  D.UYGUN = [
+    { i: [46, 54], say: 'Kolay gelsin hocam, {dep}’ndan geliyorum. Elimde uygun fiyata {ad} var, {n} kutu. Depodan bu fiyata bulamazsınız.' },
+    { i: [44, 52], say: 'Hocam bu ay kotamı dolduramadım. {ad} için size maliyetine yakın fiyat vereyim, ikimiz de rahatlayalım.' },
+    { i: [48, 56], say: 'Selamlar hocam. Yan mahalledeki eczane siparişinden vazgeçti, {n} kutu {ad} arabada kaldı. Uygununa bırakayım.' },
+    { i: [47, 55], say: 'Hocam çayınızı içmeye geldim, elim de boş gelmedim: {ad}, {n} kutu, bu haftaya özel fiyat.' },
+    { i: [45, 53], say: 'Hayırlı işler hocam. Depoda sayım var, yer açıyoruz. {ad} bu yüzden çok uyguna gidiyor.' },
+    { i: [50, 58], az: 1, say: 'Hocam rafa göz attım, {ad} azalmış. Tam üstüne geldim, {n} kutuyu uygun fiyata bırakabilirim.' },
+    { i: [50, 58], az: 1, say: 'Merhaba hocam, {dep}’ndanım. Kayıtta {ad} siparişinizi göremedim, bitmeden uygun fiyata takviye yapalım dedim.' },
+    { i: [56, 62], mf: 3, say: 'Hocam kampanya bomba: {ad} için {n} kutu alana {mf} kutu bedava. Üstelik fiyatı da kırdım.' },
+    { i: [58, 64], mf: 4, say: 'İyi günler hocam, {dep} temsilcisiyim. {ad} alana mal fazlası veriyoruz, {n} kutunun yanında {mf} kutu bizden.' },
+    { i: [26, 34], ay: [4, 5], say: 'Hocam açık konuşayım, {ad} kutularının miadına {ay} ay var. O yüzden yok pahasına veriyorum, hızlı satarsanız çok kârlı.' },
+    { i: [28, 36], ay: [4, 6], say: 'Hocam kolay gelsin. {ad} elimde kaldı, miadı {ay} ay sonra doluyor. Üçte bir fiyatına bırakırım, gerisi size kalmış.' }
+  ];
+  D.UYGUNK = {
+    ruhsat: ['Ruhsat numarası yan yüzde hocam, buyurun.', 'Tabii hocam, ruhsatlı ürün. Numarası kutunun yanında yazıyor.', 'Ruhsatsız malla işimiz olmaz hocam, bakın burada.'],
+    its: ['İTS: ürün kayıtlı, seri satışa uygun.', 'İTS: karekod doğrulandı, daha önce satış kaydı yok.'],
+    fatura: ['E-faturası bugün düşer, 45 gün vade.', 'Faturalı hocam, irsaliyesi de yanımda. 45 gün vadeniz var.'],
+    kutu: 'Kutu Türkçe, baskısı temiz. Seri ve karekod yerinde, son kullanma tarihi {skt}.'
+  };
+  D.PAZ = [['Hocam siz de az değilsiniz… Tamam, olsun.', 'Sizin hatırınıza biraz daha kırıyorum.', 'Peki hocam, müdürüm duymasın.'], ['Bunun altı zararıma hocam, inanın.', 'Vallahi son fiyat bu hocam.', 'Daha inersem cebimden koyarım hocam.']];
+
   // ---------- çalışanlar ----------
   D.ROL = {
     kalfa: { ad: 'Eczane teknisyeni', n: 'Rafları yerleştirir, reçeteleri toplar, miad tarar.', is: ['raf', 'topla', 'miad'], uc: 34000, onl: '#1487a0' },
