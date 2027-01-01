@@ -157,7 +157,7 @@ window.N = { on: false, host: true, me: 'ben', ad: 'Eczacı', peers: {}, flush()
     const S = G.S, d = S.d; if (S.fr.t > 8) return ['Buzdolabı ısınıyor, hemen müdahale et', 'fridge'];
     if (d.ph !== 'sabah') {
       const c = G.pats.filter(p => !p.gone && p.at && bos(p)); let p = c.find(p => p.st === 'ode'); if (p) return p.ode === 'nakit' ? [`${p.ad}: kasadan para üstünü ver`, 'till'] : [`${p.ad}: POS’tan ${G.tl(p.borc.top)} çek`, 'pos'];
-      if (p = c.find(p => p.st === 'collect' && G.ready(p))) return [`${p.ad}: ilaçları teslim et`, p.hid];
+      if (p = c.find(p => p.st === 'collect' && G.ready(p))) return [p.c.sec ? `${p.ad} reyondan ürün getirdi, okut` : `${p.ad}: ilaçları teslim et`, p.hid];
       const sg = S.cart.find(c => P[c.pid].cat === 'buz'); if (sg) return ['Soğuk zincir ürününü dolaba koy', 'p:' + sg.pid];
       if (p = c.find(p => p.st === 'collect')) { const m = G.miss(p)[0]; if (G.qty(m)) return [`Raftan al: ${D.pn(m)}`, 'p:' + m]; return [`${D.pn(m)} bitti: e-Reçete’den eşdeğer seç`, p.kind === 'rx' ? 'pc' : p.hid]; }
       if (p = c.find(p => p.st === 'rx')) return [S.t < d.med ? 'Sistem yanıt vermiyor, hastaları bilgilendir' : `${p.cad || p.ad}: T.C. numarasını e-Reçete’ye gir`, 'pc'];
@@ -232,6 +232,7 @@ window.N = { on: false, host: true, me: 'ben', ad: 'Eczacı', peers: {}, flush()
   // sıradaki ziyaretçi: hazır vakalar, üretilen reçeteler, hızlı istekler karışık gelir
   G.sec = () => {
     if (!G.S.d.cs && UI.set.cs !== false && R() < .013) { G.S.d.cs = 1; const q = pick(D.CS); return { k: 'al', c: { id: 'al', pid: q[0], tip: q[1], g: q[2], yas: [24, 58], say: q[3], son: [q[4], q[5]], rx: 0 } }; }
+    const kendi = G.secer(); if (kendi) return kendi;
     const S = G.S, lv = 1 + Math.min(2, Math.floor(S.day / 2)), r = R(), al = (L, k) => { let a = L.filter(x => !S.used.includes(x.id)); if (!a.length) { S.used = S.used.filter(u => !L.some(x => x.id === u)); a = L; } const c = pick(a); S.used.push(c.id); return { c, k }; };
     if (r < .2) { const rx = R() < .22, pid = rx ? pick(D.RX_ISTE) : pick(Object.values(P).filter(p => p.o && !p.cs)).id, ad = D.pn(pid); return { k: 'al', c: { id: 'al', pid, yas: [18, 76], say: pick(D.ISTE)(ad), rx: P[pid].o ? 0 : 1 } }; }
     if (r < .4) return al(D.DN, 'dn'); if (r < .68) return al(D.RX.filter(x => x.zor <= lv), 'rx'); return { k: 'rx', c: D.uret() };
@@ -255,23 +256,24 @@ window.N = { on: false, host: true, me: 'ben', ad: 'Eczacı', peers: {}, flush()
 
   // ---------- görüntüler: durumdan türetilir ----------
   G.sil = id => { const v = G.V[id]; if (!v) return; v.b.del(); v.kid && v.kid.del(); W.hits = W.hits.filter(h => h !== v.h); delete G.V[id]; };
-  const yol = (b, pts, cb) => { const o = []; let a = [b.g.position.x, b.g.position.z]; for (const p of pts) { o.push(...W.yol(a, p)); a = p; } b.go(o, cb); };
+  const yol = (b, pts, cb, tam) => { const o = []; let a = [b.g.position.x, b.g.position.z]; for (const p of pts) { o.push(...W.yol(a, p, .2, tam && a[1] < 5.2)); a = p; } b.go(o, cb); };
   G.gor = dt => {
     const S = G.S, var_ = {};
     for (const p of S.pats) {
       var_[p.id] = 1; let v = G.V[p.id];
       if (!v) { v = G.V[p.id] = { b: W.person(p.lk) }; v.h = W.hit(p.hid, p.ad, .7, 1.8, .6, 0, .9, 0, 0, v.b.g); v.b.g.position.set(p.yan * 13, 0, 7.7); if (p.klk) { v.kid = W.person(p.klk); v.kid.g.position.set(p.yan * 13 + .5, 0, 7.9); } if (p.at || p.st === 'queue') v.ani = 1; }
       const key = p.gone ? 'c' : p.slot >= 0 ? 's' + p.slot : p.seat != null ? 'k' + p.seat : p.ayk != null ? 'a' + p.ayk : ''; v.b.mood = p.mood || 0;
-      if (key && key !== v.key) {
+      if (key && key !== v.key) { v.bk = null;
         const ilk = !v.key, b = v.b, giris = v.b.sit ? [v.on || [b.g.position.x, 4.3]] : ilk ? [[0, 7.7], [0, 5]] : []; v.key = key; b.g.position.y = 0; let to, son;
         if (p.gone) { v.h.userData.off = true; to = [...(b.sit ? giris : [[b.g.position.x * .5, 3]]), [0, 5], [0, 7.7], [p.yan * -13, 7.7]]; son = () => { if (N.host) { const i = S.pats.indexOf(p); if (i >= 0) S.pats.splice(i, 1); } G.sil(p.id); }; }
-        else if (p.slot >= 0) { const x = W.slots[p.slot]; to = [...giris, ...(p.kind === 'den' && ilk ? [[2.2, 3.4], [-2.6, 3.4]] : []), [x, .95]]; son = () => { b.face = Math.PI; if (p.kind !== 'den') SND.ding(); if (N.host && !p.at) { p.at = 1; if (p.st === 'walk') p.st = 'counter'; } UI.tick(); }; }
+        else if (p.slot >= 0) { const x = W.slots[p.slot]; to = [...giris, ...(p.kind === 'den' && ilk ? [[2.2, 3.4], [-2.6, 3.4]] : []), [x, .95]]; son = () => { b.face = Math.PI; if (p.kind !== 'den') SND.ding(); if (N.host && !p.at) { p.at = 1; if (p.st === 'walk') { if (p.c.sec) G.secVar(p, v.b); else p.st = 'counter'; } } UI.tick(); }; }
         else if (p.seat != null) { const o = G.oturak()[p.seat] || [-1.5, 2.9, Math.PI, [-1.5, 3]]; v.on = o[3]; to = [...giris, ...(ilk ? [[0, 4.3]] : []), o[3], [o[0], o[1]]]; son = () => { b.face = o[2]; b.sit = true; }; }
         else { const q = AYK[p.ayk]; to = [...giris, q]; son = () => { b.face = Math.PI; }; }
         if (v.ani) { const e = to[to.length - 1]; b.g.position.set(e[0], 0, e[1]); son(); if (v.kid) v.kid.g.position.set(e[0] + .5, 0, e[1] + .15); v.ani = 0; }
+        else if (ilk && p.c.rf && !p.gone && !p.alindi) { const i = giris.length, f = p.c.rf; yol(b, [...giris, [f[0], f[1]]], () => { b.face = f[2]; v.bt = 1.5; v.bk = () => { G.secAl(p, b); yol(b, to.slice(i), son); }; }, 1); }
         else { yol(b, to, son); if (v.kid) v.kid.go(to.map((a, i) => [a[0] + .45, a[1] + (i === to.length - 1 && p.slot >= 0 ? .2 : .1)]), () => v.kid.face = Math.PI); }
       }
-      v.b.upd(dt); v.kid && v.kid.upd(dt);
+      if (v.bk && (v.bt -= dt) <= 0) { const f = v.bk; v.bk = null; f(); } v.b.upd(dt); v.kid && v.kid.upd(dt);
     }
     for (const id in G.V) if (!var_[id]) G.sil(id);
     // çalışanlar
@@ -353,7 +355,7 @@ window.N = { on: false, host: true, me: 'ben', ad: 'Eczacı', peers: {}, flush()
     // sürekli gelen hastalar
     const ic = G.pats.filter(p => !p.gone).length; if (d.ph === 'gun' && S.t < d.end - 12 && S.t >= S.next) { if (ic < 6) { G.spawn(G.sec()); S.next = S.t + ri(15, 30) * (S.day === 1 ? 1.25 : 1) * (1.3 - S.rep / 180) * (1 + ic * .18) / (1 + G.etki('ilgi') + kal * .45) * (S.t > 1115 ? 1.8 : 1); } else S.next = S.t + 8; }
     for (const p of G.pats) if (!p.gone && p.slot < 0) yerBul(p);
-    for (const e of d.ev) if (!e[2] && S.t >= e[0] && d.ph === 'gun') { if (['mum', 'denetim'].includes(e[1]) && ic > 4) { e[0] += 15; continue; } e[2] = 1; if (e[1] === 'fridge') { S.fr.f = 1; G.duyur('Buzdolabından garip bir ses geliyor…', 1); } if (e[1] === 'medula') { d.med = S.t + 18; G.duyur('e-Reçete sistemi yanıt vermiyor. Tahminen 18 dakika', 1); } if (e[1] === 'denetim') G.spawn({ k: 'den' }); if (e[1] === 'mum') { const kt = S.kacak.map(k => k.ad), l = D.MUM.filter(x => x.r ? R() < .55 : !kt.includes(x.ad)); G.spawn({ k: 'mum', c: { id: 'mum', yas: [27, 48], ...pick(l.length ? l : D.MUM.filter(x => x.r)) } }); } }
+    for (const e of d.ev) if (!e[2] && S.t >= e[0] && d.ph === 'gun') { if (['mum', 'denetim', 'spon'].includes(e[1]) && ic > 4) { e[0] += 15; continue; } e[2] = 1; if (e[1] === 'fridge') { S.fr.f = 1; G.duyur('Buzdolabından garip bir ses geliyor…', 1); } if (e[1] === 'medula') { d.med = S.t + 18; G.duyur('e-Reçete sistemi yanıt vermiyor. Tahminen 18 dakika', 1); } if (e[1] === 'denetim') G.spawn({ k: 'den' }); if (e[1] === 'spon') G.sponGel(); if (e[1] === 'mum') { const kt = S.kacak.map(k => k.ad), l = D.MUM.filter(x => x.r ? R() < .55 : !kt.includes(x.ad)); G.spawn({ k: 'mum', c: { id: 'mum', yas: [27, 48], ...pick(l.length ? l : D.MUM.filter(x => x.r)) } }); } }
     for (const o of S.orders.slice()) if (S.t >= o.eta && d.ph === 'gun') { S.orders.splice(S.orders.indexOf(o), 1); G.courier(o); }
     // buzdolabı
     const f = S.fr; if (f.f) f.t += (15 - f.t) * m * .022; else f.t += (4.6 + Math.sin(S.t / 17) * .5 - f.t) * Math.min(1, m * .09); if (f.t > 8) { f.hot += m; if (f.hot > 35 && !f.lost) { f.lost = 1; for (const p of Object.values(P)) if (p.cat === 'buz') S.stock[p.id] = []; G.sc('klinik', 0, 15, 'Buzdolabı 30 dakikadan uzun süre 8 °C üstünde kaldı; soğuk zincir ürünleri imha edildi.'); G.duyur('Soğuk zincir ürünleri bozuldu', 1); } } else if (!f.f && f.hot) { f.hot = 0; f.lost = 0; }

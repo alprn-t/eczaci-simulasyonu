@@ -244,7 +244,7 @@ input.tc{font-size:26px;font-weight:700;letter-spacing:.08em;font-variant-numeri
 button.done{opacity:.6}
 /* yönetim */
 .renk{display:grid;grid-template-columns:130px 1fr;align-items:center;gap:10px;margin:10px 0;font-weight:600}.renk div{display:flex;flex-wrap:wrap;gap:8px}
-button.top{width:44px;height:44px;padding:0;border-radius:50%;background:var(--c)!important;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}button.top.on{outline:3px solid var(--ink);outline-offset:2px}
+button.top{width:44px;height:44px;min-height:44px!important;padding:0;border-radius:50%;background:var(--c)!important;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}button.top.on{outline:3px solid var(--ink);outline-offset:2px}
 .ust2{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px}.ust2 .main{margin:0!important}
 article.sec{margin-inline:-12px;padding-inline:12px;border-radius:var(--r);background:var(--tint)}
 .urun{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(200px,100%),1fr));gap:26px 18px}.urun>div{display:grid;align-content:start;gap:3px}.urun .ust2 b{font:700 25px/1 var(--dar)}.urun small{min-height:2.9em}
@@ -269,6 +269,8 @@ button.sil{background:none;color:var(--red);box-shadow:inset 0 0 0 1.5px current
 .touch #tasks li{padding:13px 92px 13px 30px;min-height:48px;border-top:1px solid rgba(255,255,255,.12)}.touch #tasks li::before{top:16px}.touch #tasks li.ok{padding-block:9px;min-height:0}.touch #tasks li.ok::before{top:12px}.touch #tasks li[data-tg]::after{content:"Götür";position:absolute;right:0;top:7px;padding:7px 14px;border-radius:5px;background:var(--red);color:#fff;font-weight:700;font-size:15px}.touch #tasks summary{min-height:46px;align-items:center}
 .adim{display:grid;gap:10px;margin:0 0 18px;padding:0;list-style:none;counter-reset:a}.adim li{counter-increment:a;display:grid;grid-template-columns:34px 1fr;align-items:center;gap:12px;line-height:1.35}.adim li::before{content:counter(a);display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--pine);color:#fff;font-weight:700}
 
+.ozr{flex:none;margin:0;width:44px;height:44px;border-radius:50%;overflow:hidden;position:relative;background:conic-gradient(#e33,#ec3,#3c5,#3bd,#54d,#d3a,#e33);cursor:pointer}.ozr input{position:absolute;inset:-6px;width:60px;height:60px;min-height:0;opacity:0;cursor:pointer}button.top.oto{background:linear-gradient(135deg,#fff 49%,#16201f 51%)!important}
+.kar .card{width:min(430px,100%)}.kar .kay{margin:4px 0}.kar input[type=range]{width:100%;accent-color:var(--red)}.kar .renk{grid-template-columns:86px 1fr}.kar .renk button.top{width:36px;height:36px;min-height:36px!important}.kar .seg,.ayr .seg{margin:10px 0}
 /* ayarlar ve düğme düzeni */
 #left,#right{zoom:var(--hud,1)}.crx #cross{display:none!important}
 #tasks{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.3) transparent}.tl.touch #joy{opacity:0}
@@ -296,3 +298,12 @@ body.dzn #joy,body.dzn #usebtn,body.dzn #ubtn,body.dzn #corner,body.dzn #tbirak,
   #title{gap:14px;padding:14px 34px}#title>:not(nav){zoom:.62}#title nav{grid-template-columns:1fr 1fr;width:min(470px,56vw);gap:0 8px}#title nav button{min-height:46px;padding:5px 12px;font-size:22px}#title nav button small{font-size:13px}
   #left,#right{zoom:calc(var(--hud,1)*.72)}.touch #usebtn{width:84px;height:84px;font-size:15px}.touch #joy{scale:.85}.tl.touch #left{width:min(560px,110vw)}#panel{padding:8px}
 }
+/* oyunun kendi klavyesi (dokunmatik) */
+#klv{position:fixed;inset:auto 0 0;z-index:30;padding:8px max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));background:#20272b;color:#fff;box-shadow:0 -6px 24px rgba(7,12,15,.35);touch-action:none;user-select:none;-webkit-user-select:none;display:grid;gap:7px}#klv[hidden]{display:none}
+#klv>*{width:min(980px,100%);margin-inline:auto}#klv.sayi>*{width:min(460px,100%)}
+#klv .ust{display:flex;align-items:center;gap:12px;min-height:36px}#klv .ust small{flex:none;max-width:40%;color:#c9d1d3;font-size:14px}#klv output{flex:1;min-width:0;overflow:hidden;white-space:pre;background:#fff;color:#16201f;border-radius:6px;padding:5px 12px;font-size:19px;line-height:26px;font-weight:600;min-height:36px}#klv output i{display:inline-block;width:2px;height:22px;margin:0 -1px;vertical-align:-4px;background:var(--red);animation:klv 1s steps(2,jump-none) infinite}@keyframes klv{from{opacity:1}to{opacity:0}}
+#klv .sr{display:flex;gap:6px;justify-content:center}#klv button{flex:1 1 0;min-width:0;min-height:48px;padding:0;margin:0;border-radius:7px;background:#4a555b;color:#fff;font-size:21px;font-weight:600;text-align:center;box-shadow:0 2px 0 #12171a;transition:none}#klv button.ek{background:#343d42;font-size:15px}#klv button.gen{flex:1.7 1 0}#klv button.bos{flex:5 1 0;font-size:15px;color:#d5dbdd}#klv button.bit{background:var(--red);font-size:17px}#klv button.on{background:#fff;color:#16201f}#klv button.ba{background:#fff;color:#16201f;transform:translateY(2px);box-shadow:none}
+#klv .say{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}#klv .say button{min-height:54px;font-size:25px}#klv .say button.ek{font-size:16px}#klv .say .bit{grid-column:1/-1;font-size:18px}
+body.klv #panel{padding-bottom:calc(var(--klv,0px) + 10px)}body.klv #panel .card{max-height:100%}
+@media(max-height:520px){#klv{gap:4px;padding-top:5px}#klv button{min-height:33px;font-size:18px}#klv .ust{min-height:30px}#klv output{min-height:30px;padding-block:2px}#klv.sayi>*{width:min(620px,100%)}#klv .say{grid-template-columns:repeat(6,1fr)}#klv .say button{min-height:42px}#klv .say .bit{grid-column:auto/-1}}
+@media(prefers-reduced-motion:reduce){#klv output i{animation:none}}

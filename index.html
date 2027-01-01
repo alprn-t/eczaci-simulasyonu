@@ -6,7 +6,7 @@
 <meta name="claude:search" content="A first-person 3D pharmacy simulation game in Turkish. The player opens the shop, receives deliveries, checks prescriptions for errors, picks medicine from shelves, counsels patients, prepares compounded creams and closes the till. Players can name and decorate the shop, hire staff, serve patients with real Turkish medicine names, take card, QR and cash payments, and run one shop together in a room. Also known as eczane oyunu, pharmacist simulator.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&family=Sofia+Sans+Extra+Condensed:wght@600;700;800&display=swap">
-<link rel="stylesheet" href="css/style.css?v=6">
+<link rel="stylesheet" href="css/style.css?v=7">
 </head>
 <body class="menu">
 <canvas id="gl" aria-label="3B eczane"></canvas>
@@ -44,9 +44,9 @@
     const J = 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/', [T, U, E] = await Promise.all([import('three'), import(J + 'utils/BufferGeometryUtils.js'), import(J + 'environments/RoomEnvironment.js')]);
     window.THREE = T; window.ADD = { merge: U.mergeGeometries, Room: E.RoomEnvironment };
     await document.fonts.load('800 40px "Schibsted Grotesk"', 'Şğı').catch(() => { });
-    let i = 0; const F = ['data', 'icerik', 'talimat', 'model', 'world', 'cizim', 'insan', 'ses', 'game', 'ag', 'main', 'dokun', 'esya', 'duzen', 'mahalle', 'ui', 'yonet', 'es'];
+    let i = 0; const F = ['data', 'icerik', 'talimat', 'model', 'world', 'cizim', 'insan', 'ses', 'game', 'ag', 'main', 'dokun', 'esya', 'duzen', 'mahalle', 'ui', 'yonet', 'sponsor', 'klavye', 'es'];
     if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /[?&]oda=1/.test(location.search)) await js('test/oda.js');
-    for (const f of F) { step(20 + i++ * 2, 'Oyun indiriliyor'); await js('js/' + f + '.js?v=6'); if (f === 'model') window.PAKET = ['ic', 'sokak', 'esya', 'parca', 'kedi', 'insan_pe', 'insan_k1', 'insan_e2', 'insan_pk'].map(a => a === 'esya' ? MD.yukle(a).catch(() => { }) : MD.yukle(a)); }
+    for (const f of F) { step(20 + i++ * 2, 'Oyun indiriliyor'); await js('js/' + f + '.js?v=7'); if (f === 'model') window.PAKET = ['ic', 'sokak', 'esya', 'parca', 'kedi', 'insan_pe', 'insan_k1', 'insan_e2', 'insan_pk'].map(a => a === 'esya' ? MD.yukle(a).catch(() => { }) : MD.yukle(a)); }
     let n = 0; await Promise.all(PAKET.map(p => p.then(() => step(44 + ++n * 6, 'Modeller indiriliyor')))); await MD.isikYukle();
     step(95, 'Işıklar yakılıyor'); await new Promise(r => setTimeout(r, 30));
     BOOT(); step(100);
