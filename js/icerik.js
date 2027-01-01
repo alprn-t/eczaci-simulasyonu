@@ -2,7 +2,7 @@
 (() => {
   // ---------- isimler ----------
   // Özel isimler: [ad, görünüm]. Listeyi buradan değiştirebilirsin.
-  D.OZEL = [['Şevval A.', 'k'], ['Yusuf A.', 'e'], ['Alperen T.', 'e'], ['Sıla Y.', 'k'], ['Sudenaz Ö.', 'k'], ['Yaren T.', 'k'], ['Ümmühani S.', 'k'], ['Ayça K.', 'k'], ['Mahmut Berat Ş.', 'e'], ['Merve Ç.', 'k'], ['Abdulkadir A.', 'e']];
+  D.OZEL = [['Zehra Ö.', 'k'], ['Şevval A.', 'k'], ['Yusuf A.', 'e'], ['Alperen T.', 'e'], ['Sıla Y.', 'k'], ['Sudenaz Ö.', 'k'], ['Yaren T.', 'k'], ['Ümmühani S.', 'k'], ['Ayça K.', 'k'], ['Mahmut Berat Ş.', 'e'], ['Merve Ç.', 'k'], ['Abdulkadir A.', 'e']];
   // Gerçek kişilere benzeyen isimlere verilmeyen vakalar
   D.OZELDISI = ['sahte', 'nitrat', 'yesil', 'kirmizi', 'sero', 'depres', 'komsu', 'fark'];
   D.AD.k.push('Nazlı', 'İrem', 'Büşra', 'Esra', 'Gamze', 'Tuğba', 'Pınar', 'Songül', 'Emine', 'Havva', 'Dilek', 'Ceren', 'Beyza', 'Rukiye', 'Nermin', 'Şerife', 'Özlem', 'Cansu', 'Ece', 'Filiz');

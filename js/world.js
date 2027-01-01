@@ -4,7 +4,7 @@ W.init = function (canvas) {
   const T = THREE, rnd = (() => { let s = 7; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
   const R = W.ren = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap;
-  R.toneMapping = T.NeutralToneMapping; R.toneMappingExposure = 1.14; R.localClippingEnabled = true;
+  R.toneMapping = T.NeutralToneMapping; R.toneMappingExposure = 1.14; W.isik = v => { R.toneMappingExposure = 1.14 * v; }; R.localClippingEnabled = true;
   const S = W.scene = new T.Scene(), C = W.cam = new T.PerspectiveCamera(68, 1, 0.04, 140);
   C.rotation.order = 'YXZ'; S.add(C);
   S.fog = new T.Fog(0xcfe4ee, 34, 120);

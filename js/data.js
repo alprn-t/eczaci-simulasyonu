@@ -88,7 +88,7 @@ D.ING = {
   lipbal: { ad: 'Dudak bakım kremi' }, csermu: { ad: 'C vitaminli serum' }, leke: { ad: 'Leke karşıtı krem' },
   pisik: { ad: 'Çinkolu pişik kremi' }, sfiz: { ad: 'Serum fizyolojik flakon' }, bspf: { ad: 'Mineral bebek güneş kremi 50+' },
   biberon: { ad: 'Antikolik biberon' }, bsampuan: { ad: 'Bebek şampuanı' },
-  gazli: { ad: 'Steril gazlı bez' }, antisep: { ad: 'Antiseptik solüsyon' }, yarab: { ad: 'Yara bandı' },
+  gazli: { ad: 'Steril gazlı bez' }, antisep: { ad: 'Antiseptik solüsyon' }, yarab: { ad: 'Yara bandı' }, prez: { ad: 'Prezervatif' }, kayg: { ad: 'Kayganlaştırıcı jel' }, gebt: { ad: 'Gebelik testi' },
   yanik: { ad: 'Hidrojel yanık örtüsü' }, bandaj: { ad: 'Elastik bandaj' }, termo: { ad: 'Dijital termometre' }, tansa: { ad: 'Koldan tansiyon aleti' }
 };
 
@@ -126,8 +126,9 @@ D.P = {};
   ['spf', 'spf', 'Anthelios UVMune 400', 'La Roche-Posay', 'SPF 50+', '50 ml', 1190, 'derm', 'o'], ['nem', 'nemlen', 'CeraVe Nemlendirici', 'CeraVe', '', '454 ml', 760, 'derm', 'o'], ['akn', 'aknejel', 'Normaderm Jel', 'Vichy', '', '200 ml', 690, 'derm', 'o'], ['lip', 'lipbal', 'Bepanthol Dudak', 'Bayer', '', '7,5 ml', 260, 'derm', 'o'], ['cse', 'csermu', 'Pure Vitamin C10', 'La Roche-Posay', '%10', '30 ml', 1690, 'derm', 'o'], ['lek', 'leke', 'Pigmentbio', 'Bioderma', 'SPF 50+', '40 ml', 1150, 'derm', 'o'],
   ['dem', 'demir', 'Ferro Sanol Duodenal', 'Adeka', '100 mg', 'kapsül', 230, 'vita', ''], ['d3', 'd3', 'Devit-3', 'Deva', '50.000 IU', '15 ml damla', 153, 'vita', ''], ['b12', 'b12', 'Solgar B12', 'Solgar', '1000 mcg', '100 tablet', 780, 'vita', 'o'], ['mag', 'magnez', 'Solgar Magnezyum', 'Solgar', '200 mg', '60 tablet', 690, 'vita', 'o'], ['cvi', 'cvit', 'Redoxon', 'Bayer', '1000 mg', '15 efervesan', 290, 'vita', 'o'], ['pro', 'probi', 'NBL Probiotic Gold', 'Nobel', '', '20 saşe', 520, 'vita', 'o'], ['pre', 'prenatal', 'Elevit Pronatal', 'Bayer', '', '30 tablet', 590, 'vita', 'o'], ['ome', 'omega', 'Solgar Omega-3', 'Solgar', '1000 mg', '60 kapsül', 890, 'vita', 'o'],
   ['pis', 'pisik', 'Sudocrem', 'Teva', '', '125 g', 320, 'bebe', 'o'], ['sfi', 'sfiz', 'Otribebe', 'Haleon', '%0,9', '18 flakon', 210, 'bebe', 'o'], ['bsp', 'bspf', 'Mustela Bebek Güneş', 'Mustela', 'SPF 50+', '100 ml', 980, 'bebe', 'o'], ['bib', 'biberon', 'Avent Antikolik', 'Philips', '', '260 ml', 420, 'bebe', 'o'], ['bsa', 'bsampuan', 'Mustela Şampuan', 'Mustela', '', '200 ml', 450, 'bebe', 'o'],
-  ['gaz', 'gazli', 'Sterilux Gazlı Bez', 'Hartmann', '10×10 cm', '10 adet', 65, 'yara', 'o'], ['ant', 'antisep', 'Batticon', 'Adeka', '%10', '100 ml', 235, 'yara', 'o'], ['yar', 'yarab', 'Hansaplast', 'Hansaplast', '', '20 adet', 85, 'yara', 'o'], ['yan', 'yanik', 'WaterJel', 'Water-Jel', '10×10 cm', '1 örtü', 240, 'yara', 'o'], ['ban', 'bandaj', 'Peha-crepp', 'Hartmann', '10 cm', '1 rulo', 95, 'yara', 'o'], ['ter', 'termo', 'Eco Temp', 'Omron', '', '1 adet', 330, 'yara', 'o'], ['tan', 'tansa', 'M2', 'Omron', '', '1 adet', 1990, 'yara', 'o']
-].forEach(r => { D.P[r[0]] = { id: r[0], g: r[1], ad: r[2], mk: r[3], doz: r[4], form: r[5], fiyat: r[6], f0: r[6], cat: r[7], y: r[8] === 'y', k: r[8] === 'k', o: r[8] === 'o', et: D.ING[r[1]].ad.replace(/ \d+ mg$| 2,5 mg$/, '') }; });
+  ['gaz', 'gazli', 'Sterilux Gazlı Bez', 'Hartmann', '10×10 cm', '10 adet', 65, 'yara', 'o'], ['ant', 'antisep', 'Batticon', 'Adeka', '%10', '100 ml', 235, 'yara', 'o'], ['yar', 'yarab', 'Hansaplast', 'Hansaplast', '', '20 adet', 85, 'yara', 'o'], ['yan', 'yanik', 'WaterJel', 'Water-Jel', '10×10 cm', '1 örtü', 240, 'yara', 'o'], ['ban', 'bandaj', 'Peha-crepp', 'Hartmann', '10 cm', '1 rulo', 95, 'yara', 'o'], ['ter', 'termo', 'Eco Temp', 'Omron', '', '1 adet', 330, 'yara', 'o'], ['tan', 'tansa', 'M2', 'Omron', '', '1 adet', 1990, 'yara', 'o'],
+  ['pre', 'prez', 'Okey Klasik', 'Okey', '', '10 adet', 260, 'yara', 'o'], ['pr2', 'prez', 'Durex Ultra İnce', 'Durex', '', '10 adet', 420, 'yara', 'o'], ['kay', 'kayg', 'Durex Play', 'Durex', '', '50 ml', 390, 'yara', 'o'], ['geb', 'gebt', 'Clearblue', 'Clearblue', '', '1 test', 310, 'yara', 'o']
+].forEach(r => { D.P[r[0]] = { id: r[0], g: r[1], ad: r[2], mk: r[3], doz: r[4], form: r[5], fiyat: r[6], f0: r[6], cat: r[7], y: r[8] === 'y', k: r[8] === 'k', o: r[8] === 'o', cs: /prez|kayg|gebt/.test(r[1]), et: D.ING[r[1]].ad.replace(/ \d+ mg$| 2,5 mg$/, '') }; });
 D.pn = id => { const p = D.P[id]; return p.ad + (p.doz && !/SPF/.test(p.doz) ? ' ' + p.doz : ''); };
 D.eq = id => Object.values(D.P).filter(p => p.g === D.P[id].g);
 
@@ -174,6 +175,23 @@ D.RX = [
   { id: 'maj2', zor: 1, yas: [30, 70], br: 'Dermatoloji', tani: 'Kserozis kutis', say: 'Cildim çok kuru, hazırlanan kremlerden yazdılar.', maj: 1, L: [], kr: [], ms: [] },
   { id: 'maj3', zor: 2, yas: [26, 60], br: 'Dermatoloji', tani: 'İntertrigo', say: 'Koltuk altımdaki tahriş için pat yazıldı.', maj: 2, L: [], kr: [], ms: [] }
 ];
+
+// Çok nadir gelen yetişkin müşteriler: [ürün, tavır, cinsiyet, söz, kibar yanıtına karşılık, öteki yanıta karşılık]
+D.CS = [
+  ['pre', 'utan', 'e', 'Şey… merhaba. Hava da ne güzel, değil mi? Bir de… (fısıldayarak) prezervatif var mıydı?', 'Oh… Sağ olun. Çok anlayışlısınız.', 'Ben… ben yanlış geldim galiba. Neyse, verin gitsin.'],
+  ['pre', 'utan', 'k', 'Arkadaşım için soruyorum. Arkadaşım çok utangaç, o yüzden ben geldim. (kulağına eğilir) Prezervatif…', 'Arkadaşım çok sevinecek. Yani… o. Arkadaşım.', 'Herkes bana bakıyor. Arkadaşıma söylerim bunu!'],
+  ['pr2', 'utan', 'e', 'Eşim yazdı, kâğıttan okuyorum: “ince olandan”. Ne demek istediğini siz anladınız, değil mi? Anladınız. Tamam.', 'Anladınız işte. Allah razı olsun.', 'Kâğıdı ben yazmadım, yemin ederim!'],
+  ['kay', 'utan', 'k', 'Hani kapı gıcırdar da yağ sürersin ya… Kapı için değil ama. Kayganlaştırıcı… Anlatabildim mi?', 'Siz bir harikasınız. Kapı da teşekkür eder.', 'Kapı için dedim, kapı! Ay, neyse.'],
+  ['geb', 'utan', 'k', '(etrafa bakarak) Bir gebelik testi alabilir miyim? Kayınvalidem bu mahallede, poşet siyah olsun lütfen.', 'Siyah poşet, tamam. Ben buraya hiç gelmedim.', 'Şşş! Kayınvalidem şimdi üst kattan duydu.'],
+  ['pre', 'utan', 'e', 'Bir diş ipi alayım. Bir de sakız. Bir de… şu yara bantlarının yanındaki kutudan. Diş ipinden vazgeçtim, sakız da kalsın.', 'Demek herkes böyle yapıyor. Rahatladım.', 'Ben sakızı da istemiyorum artık.'],
+  ['pre', 'arsiz', 'e', 'Hocam bana prezervatif, hem de en büyüğünden! Kutuyu diyorum canım, aile boyu yok mu?', 'Tamam tamam, sustum. Ama soru ciddiydi.', 'Bak o da güldü! Bu eczaneyi sevdim.'],
+  ['pre', 'arsiz', 'k', 'Yüksek sesle söylüyorum, utanacak bir şey yok: PREZERVATİF! Teyzeciğim siz de alın, sağlık bu!', 'Haklısınız, biraz bağırmış olabilirim.', 'Teyze göz kırptı, gördünüz mü?'],
+  ['pr2', 'arsiz', 'e', 'İncesinden ver hocam, hani “hiç yokmuş gibi” olandan. Geçen sefer gerçekten yoktu, şimdi üç yaşında.', 'Bu sefer kutuyu eve götürmeyi unutmayacağım.', 'Adını Sürpriz koyacaktık, nüfus memuru yazmadı.'],
+  ['kay', 'arsiz', 'k', 'Bana kayganlaştırıcı lazım. Yüzünüz kızarmasın, yirminci evlilik yıl dönümü bu. Biz kızarmıyoruz artık.', 'Nazik insansınız. Kocam dışarıda, arabadan inmeye utandı.', 'Ay ne güldüm! Kırkıncıda yine gelirim.'],
+  ['geb', 'arsiz', 'k', 'Bir gebelik testi ver hocam. Kocam “ben dikkat ettim” diyor, bir de testin fikrini alalım.', 'Sonucu size de söylerim, merak etmeyin.', 'Kız olursa adını size soracağım!'],
+  ['pre', 'arsiz', 'e', 'Hafta sonu hava kapalıymış hocam, evdeyiz. Bir kutu prezervatif ver. Yetmezse pazartesi yine buradayım, yeterse de hava atarım.', 'Peki hocam, detayları kendime saklarım.', 'Pazartesi skoru bildiririm!']
+];
+D.CSY = { utan: [['“Tabii, hemen hazırlayıp poşete koyuyorum.” (alçak sesle)', 4], ['“ARKADAŞLAR! PREZERVATİF, JEL, TEST FALAN NE TARAFTAYDI?”', 0]], arsiz: [['“Tabii getiriyorum. Ayrıntılar sizde kalsın.”', 4], ['“Üstünde kullanma talimatı var, sesli okumam.”', 3]] };
 
 // Danışmanlık ve triyaj vakaları. s: sorular [soru, yanıt, kilit mi]; o: seçenekler [metin, puan 0-2, geri bildirim, ürün?]
 D.DN = [

@@ -86,7 +86,7 @@
 
   // ---------- birinci şahıs: iki kemikli kol, bilek ve parmaklar kameraya göre yerleşir ----------
   W.elYap = () => {
-    const T = THREE, pk = MD.pk.insan_pe, d = pk.d.pe, ek = d.ek, g = new T.Group(), A = { g, k: null, t: 0, s: 1 }, ad = pk.kemik.map(k => k[0]), V = (a = [0, 0, 0]) => new T.Vector3(...a), kar = { ten: 'skin' };
+    const T = THREE, kd = UI.set.cins === 'k' && MD.pk.insan_pk, pk = kd || MD.pk.insan_pe, d = kd ? pk.d.pk : pk.d.pe, ek = d.ek, g = new T.Group(), A = { g, k: null, t: 0, s: 1 }, ad = pk.kemik.map(k => k[0]), V = (a = [0, 0, 0]) => new T.Vector3(...a), kar = { ten: 'skin' };
     g.rotation.y = PI; W.cam.add(g); g.visible = false; // model öne (+z) bakar, kamera −z
     const kol = t => {
       const S = iskelet(pk.kemik, ek.kem, ek.q), K = { B: S.B, t, g: new T.Group() }, iy = new Set(['kol_', 'on_', 'el_', 'pr_', 'pu_', 'bp_'].map(k => ad.indexOf(k + t))); g.add(K.g); K.g.add(S.B.kok);

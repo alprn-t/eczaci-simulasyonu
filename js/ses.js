@@ -1,7 +1,7 @@
 // Ses motoru: bütün sesler hareketin kendisine göre anlık üretilir (gürültü + tınlayan kipler + küçük oda yankısı).
 window.SND = (() => {
-  let c, on = true, ana, oda, gur, ort; const R = Math.random;
-  const ctx = () => { try { if (!c) { c = new (window.AudioContext || window.webkitAudioContext)(); ana = c.createDynamicsCompressor(); ana.threshold.value = -16; ana.ratio.value = 4; const g = c.createGain(); g.gain.value = .95; ana.connect(g).connect(c.destination); gur = c.createBuffer(1, c.sampleRate * 2, c.sampleRate); const a = gur.getChannelData(0); for (let i = 0; i < a.length; i++) a[i] = R() * 2 - 1;
+  let sv = 1, so = 1, sg = null, c, on = true, ana, oda, gur, ort; const R = Math.random;
+  const ctx = () => { try { if (!c) { c = new (window.AudioContext || window.webkitAudioContext)(); ana = c.createDynamicsCompressor(); ana.threshold.value = -16; ana.ratio.value = 4; const g = sg = c.createGain(); g.gain.value = .95 * sv; ana.connect(g).connect(c.destination); gur = c.createBuffer(1, c.sampleRate * 2, c.sampleRate); const a = gur.getChannelData(0); for (let i = 0; i < a.length; i++) a[i] = R() * 2 - 1;
     const ir = c.createBuffer(2, c.sampleRate * .55, c.sampleRate); for (let k = 0; k < 2; k++) { const d = ir.getChannelData(k); for (let i = 0; i < d.length; i++) d[i] = (R() * 2 - 1) * Math.pow(1 - i / d.length, 3.4); } const cv = c.createConvolver(); cv.buffer = ir; oda = c.createGain(); oda.gain.value = .2; oda.connect(cv).connect(ana); } if (c.state === 'suspended') c.resume(); } catch { } return c; };
   const cik = (n, v, w, d, at = .002, yk = 1) => { const g = c.createGain(), s = c.currentTime + w; g.gain.setValueAtTime(.0001, s); g.gain.exponentialRampToValueAtTime(Math.max(.0002, v), s + at); g.gain.exponentialRampToValueAtTime(.0001, s + d); n.connect(g); g.connect(ana); if (yk) g.connect(oda); return s; };
   // ton, gürültü ve tınlayan cisim
@@ -36,9 +36,9 @@ window.SND = (() => {
     tarti: () => { n(.06, .22, 260); t(1900, .07, .05, .7, 'square'); t(1900, .07, .05, .85, 'square'); }, tansiyon: () => { n(1.1, .06, 420, 0, { q: 1.2, at: .3 }); n(.5, .07, 3000, 1.1, { f2: 1200, q: .5 }); t(1900, .1, .05, 1.7, 'square'); },
     motor: () => { t(62, 1.6, .1, 0, 'sawtooth', 118, .3); n(1.6, .05, 240, 0, { at: .3 }); }, muzik: () => [523, 659, 784, 1046, 784, 659, 523, 587, 698, 880, 698, 587].forEach((f, i) => { t(f, .42, .04, i * .21, 'triangle'); if (i % 3 === 0) t(f / 4, .6, .05, i * .21); })
   };
-  const P = { set: v => { on = v; if (ort) ort.g.gain.value = 0; }, get on() { return on; }, init: () => ctx(),
+  const P = { set: v => { on = v; if (ort) ort.g.gain.value = 0; }, get on() { return on; }, init: () => ctx(), sev: (a, b) => { sv = a; so = a * b; if (sg) sg.gain.value = .95 * sv; },
     // ortam: içeride buzdolabı uğultusu, dışarıda sokak; ic 0–1
-    ortam: (ic, acik) => { if (!c || c.state !== 'running') return; if (!ort) { const g = c.createGain(), b = c.createBufferSource(), l = c.createBiquadFilter(), o = c.createOscillator(), og = c.createGain(); b.buffer = gur; b.loop = true; l.type = 'lowpass'; b.connect(l).connect(g); g.connect(c.destination); o.type = 'triangle'; o.frequency.value = 100; o.connect(og).connect(c.destination); og.gain.value = 0; g.gain.value = 0; b.start(); o.start(); ort = { g, l, og, kus: 4 }; } const k = on && acik ? 1 : 0, z = c.currentTime; ort.g.gain.setTargetAtTime(k * (.011 + .03 * (1 - ic)), z, .4); ort.l.frequency.setTargetAtTime(220 + 620 * (1 - ic), z, .4); ort.og.gain.setTargetAtTime(k * ic * .0035, z, .4); } };
+    ortam: (ic, acik) => { if (!c || c.state !== 'running') return; if (!ort) { const g = c.createGain(), b = c.createBufferSource(), l = c.createBiquadFilter(), o = c.createOscillator(), og = c.createGain(); b.buffer = gur; b.loop = true; l.type = 'lowpass'; b.connect(l).connect(g); g.connect(c.destination); o.type = 'triangle'; o.frequency.value = 100; o.connect(og).connect(c.destination); og.gain.value = 0; g.gain.value = 0; b.start(); o.start(); ort = { g, l, og, kus: 4 }; } const k = on && acik ? so : 0, z = c.currentTime; ort.g.gain.setTargetAtTime(k * (.011 + .03 * (1 - ic)), z, .4); ort.l.frequency.setTargetAtTime(220 + 620 * (1 - ic), z, .4); ort.og.gain.setTargetAtTime(k * ic * .0035, z, .4); } };
   for (const k in S) P[k] = (...a) => { if (on && ctx()) try { S[k](...a); } catch { } };
   return P;
 })();

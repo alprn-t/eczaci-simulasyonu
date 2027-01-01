@@ -1,0 +1,6 @@
+{
+  "name": "Eczacı simülasyonu", "short_name": "Eczacı", "description": "Kendi eczaneni işlet: reçete, raf, kasa ve online mahalle.",
+  "lang": "tr", "id": "./", "start_url": "./", "scope": "./", "display": "fullscreen", "display_override": ["fullscreen", "standalone"], "orientation": "landscape",
+  "background_color": "#0d1316", "theme_color": "#0d1316", "categories": ["games"],
+  "icons": [{ "src": "ikon/i192.png", "sizes": "192x192", "type": "image/png" }, { "src": "ikon/i512.png", "sizes": "512x512", "type": "image/png" }, { "src": "ikon/m512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }]
+}
