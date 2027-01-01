@@ -28,8 +28,9 @@
 
   // ---------- durum ----------
   N.me = 'o' + Array.from({ length: 9 }, () => 'abcdefghjkmnpqrstuvwxyz23456789'[Math.random() * 31 | 0]).join('');
-  let oda = null, gol = null, sira = 0, giden = new Map(), gelen = {}, al = {}, kay = {}, kuy = [], ol = [], t1 = 0, t2 = 0, t3 = 0, t4 = 0, yn = 0, kotuN = 0, anlik = null, bekle = null, hak = 30, sahipsiz = 0, son = '';
+  let oda = null, gol = null, sira = 0, giden = new Map(), gelen = {}, al = {}, kay = {}, kuy = [], ol = [], t1 = 0, t2 = 0, t3 = 0, t4 = 0, yn = 0, kotuN = 0, anlik = null, bekle = null, hak = 30, sahipsiz = 0, son = ''; const icerde = new Set();
   N.kanal = async () => { if (window.__oda) return window.__oda; if (!window.claude || !claude.use) return N.es || null; return Promise.race([claude.use('room').catch(() => null), new Promise(r => setTimeout(() => r(null), 20000))]); };
+  N._.dur = () => ({ gol, al, sira, kotuN, kuy: kuy.length, bekle, giden, h: G.S && ozet(G.S) });
   const yolla = (m, ivedi) => { ivedi ? kuy.unshift(m) : kuy.push(m); };
   const parca = (k, q, metin, ek = {}) => { const n = Math.max(1, Math.ceil(metin.length / 1500)); return Array.from({ length: n }, (_, i) => ({ k, f: N.me, q, i, n, s: metin.slice(i * 1500, i * 1500 + 1500), ...ek })); };
   const bosalt = dt => { hak = Math.min(30, hak + dt * 26); while (kuy.length && hak >= 1 && oda) { hak--; const m = kuy.shift(); oda.emit('oyun', m).catch(e => { if (e && e.code === 'not_permitted' && !N.izinsiz) { N.izinsiz = 1; UI.toast('Bu sayfada yalnız izleyebilirsin. Sahibinden “Katkıda bulunan” erişimi iste', 1); } }); } };
@@ -44,7 +45,7 @@
     if (msg.sameTab) return; const m = msg.data; if (!m || typeof m !== 'object' || typeof m.f !== 'string' || m.f === N.me) return; const P = N.peers[m.f]; if (!P || P.peer !== msg.peer || (N.host && m.k !== 'g' && M.yasak.has(m.f))) return;
     if (m.k === 'p') { if (!Number.isInteger(m.q) || m.q <= (al[m.f] || 0) || m.q > (al[m.f] || 0) + 3000) return; const g = gelen[m.f] = gelen[m.f] || {}; const r = topla(g[m.q], m); if (r) g[m.q] = r; sirayla(m.f); }
     else if (m.k === 'n' && m.to === N.me && Array.isArray(m.l)) { m.l.slice(0, 12).forEach(([q, i]) => { const g = giden.get(q); if (g) (i == null ? g.p : g.p.filter(x => i.includes(x.i))).forEach(x => yolla(x, 1)); }); }
-    else if (m.k === 'g' && N.host && UI.set.kapi !== false && !M.yasak.has(m.f)) { N.flush(); kuy = kuy.filter(x => x.k !== 's' || x.to !== m.f); parca('s', sira, JSON.stringify({ S: G.S, q: { ...al, [N.me]: sira } }), { to: m.f, id: Date.now() % 1e9 }).forEach(x => yolla(x)); }
+    else if (m.k === 'g' && N.host && (UI.set.kapi !== false || icerde.has(m.f)) && !M.yasak.has(m.f)) { icerde.add(m.f); /* kapı sonradan kapansa da içerideki çalışan eşitlenir */ N.flush(); kuy = kuy.filter(x => x.k !== 's' || x.to !== m.f); parca('s', sira, JSON.stringify({ S: G.S, q: { ...al, [N.me]: sira } }), { to: m.f, id: Date.now() % 1e9 }).forEach(x => yolla(x)); }
     else if (m.k === 'g' && N.host) yolla({ k: 'red', f: N.me, to: m.f }, 1);
     else if (m.k === 'red' && m.to === N.me && P.h && N.ret) N.ret();
     else if (m.k === 's' && m.to === N.me && P.h) { if (!anlik || anlik.id !== m.id) anlik = { id: m.id, kim: m.f, r: null }; anlik.r = topla(anlik.r, m); if (anlik.r && anlik.r.k === anlik.r.n) { const d = JSON.parse(anlik.r.s.join('')); anlik = null; yerles(temiz(d)); } }
@@ -64,7 +65,7 @@
   const ad = s => String(s || '').replace(KOTU, '').trim().slice(0, 18) || 'Eczacı';
   const kisiler = c => {
     const g = {}; for (const p of c.peers) { if (p.sameTab) continue; const q = p.presence || {}; if (typeof q.k !== 'string' || !/^o[a-z0-9]{9}$/.test(q.k) || q.k === N.me || g[q.k]) continue; g[q.k] = 1; let P = N.peers[q.k]; if (P && P.peer !== p.peer) continue; if (!P) { P = N.peers[q.k] = { k: q.k, peer: p.peer, id: q.k, x: 0, z: 5, r: 0 }; if (N.on && G.S) { UI.toast(`${ad(q.ad)} dükkâna girdi`); SND.ding(); } } P.ad = ad(q.ad); P.h = q.h ? 1 : 0; P.ht = +q.ht || 0; P.q = Number.isInteger(q.q) ? q.q : 0; P.son = performance.now(); }
-    for (const k in N.peers) if (!g[k]) { const P = N.peers[k]; if (N.on && G.S) UI.toast(`${P.ad} dükkândan çıktı`); if (N.host && G.S && G.S.sep[k]) { G.S.sep[k].forEach(x => G.add(x.pid, 1, x.e, x.lot)); delete G.S.sep[k]; } delete N.peers[k]; } if (UI.odaYenile) UI.odaYenile();
+    for (const k in N.peers) if (!g[k]) { const P = N.peers[k]; if (N.on && G.S) UI.toast(`${P.ad} dükkândan çıktı`); if (N.host && G.S && G.S.sep[k]) { G.S.sep[k].forEach(x => G.add(x.pid, 1, x.e, x.lot)); delete G.S.sep[k]; } delete N.peers[k]; icerde.delete(k); } if (UI.odaYenile) UI.odaYenile();
   };
   const var_ = () => ({ k: N.me, ad: N.ad, h: N.host ? 1 : 0, ht: N.ht || 0, q: sira, });
   const kur = async kod => { await N.birak; const r = await N.kanal(); if (!r) throw new Error('yok'); oda = await r.join(kod); N.kod = kod; N.peers = {}; N.izinsiz = 0; sira = 0; giden = new Map(); gelen = {}; al = {}; kay = {}; kuy = []; ol = []; kotuN = 0; sahipsiz = 0; oda.on('oyun', duy, () => { }); oda.onPeers(kisiler, () => { if (N.on) { M.koptu(); } }); await oda.presence(var_()); };
