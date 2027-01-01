@@ -29,7 +29,7 @@
   // ---------- durum ----------
   N.me = 'o' + Array.from({ length: 9 }, () => 'abcdefghjkmnpqrstuvwxyz23456789'[Math.random() * 31 | 0]).join('');
   let oda = null, gol = null, sira = 0, giden = new Map(), gelen = {}, al = {}, kay = {}, kuy = [], ol = [], t1 = 0, t2 = 0, t3 = 0, t4 = 0, yn = 0, kotuN = 0, anlik = null, bekle = null, hak = 30, sahipsiz = 0, son = '';
-  N.kanal = async () => { if (window.__oda) return window.__oda; if (!window.claude || !claude.use) return null; return Promise.race([claude.use('room').catch(() => null), new Promise(r => setTimeout(() => r(null), 20000))]); };
+  N.kanal = async () => { if (window.__oda) return window.__oda; if (!window.claude || !claude.use) return N.es || null; return Promise.race([claude.use('room').catch(() => null), new Promise(r => setTimeout(() => r(null), 20000))]); };
   const yolla = (m, ivedi) => { ivedi ? kuy.unshift(m) : kuy.push(m); };
   const parca = (k, q, metin, ek = {}) => { const n = Math.max(1, Math.ceil(metin.length / 1500)); return Array.from({ length: n }, (_, i) => ({ k, f: N.me, q, i, n, s: metin.slice(i * 1500, i * 1500 + 1500), ...ek })); };
   const bosalt = dt => { hak = Math.min(30, hak + dt * 26); while (kuy.length && hak >= 1 && oda) { hak--; const m = kuy.shift(); oda.emit('oyun', m).catch(e => { if (e && e.code === 'not_permitted' && !N.izinsiz) { N.izinsiz = 1; UI.toast('Bu sayfada yalnız izleyebilirsin. Sahibinden “Katkıda bulunan” erişimi iste', 1); } }); } };
